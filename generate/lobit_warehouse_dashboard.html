@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>LOBIT 물류 창고 현황</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0c0b08;
+  --panel:#111008;
+  --panel2:#14120a;
+  --border:#2a2518;
+  --border2:#352f1e;
+  --orange:#ff9900;
+  --orange2:#ffb340;
+  --orange-dim:#3a2200;
+  --yellow:#f5d800;
+  --green:#44cc16;
+  --red:#ff3355;
+  --cyan:#06b6d4;
+  --white:#e8e0d0;
+  --muted:#6a5a3a;
+  --muted2:#3a3020;
+}
+html,body{width:1920px;height:1080px;overflow:hidden;}
+body{background:var(--bg);color:var(--white);font-family:'Malgun Gothic','맑은 고딕',Arial,sans-serif;font-size:12px;}
+
+/* GNB */
+.gnb{height:46px;background:linear-gradient(180deg,#1a1200 0%,#0e0c00 100%);border-bottom:2px solid #3a2800;display:flex;align-items:center;padding:0 16px;gap:14px;}
+.logo-box{width:32px;height:32px;border-radius:5px;background:linear-gradient(135deg,#4a2a00,#6a3a00);border:1px solid #5a3a00;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--orange);letter-spacing:-1px;}
+.logo-text{display:flex;flex-direction:column;gap:1px;}
+.logo-main{font-size:14px;font-weight:700;color:var(--orange);letter-spacing:2px;}
+.logo-sub{font-size:9px;color:var(--muted);}
+.gnb-div{width:1px;height:28px;background:var(--border2);margin:0 4px;}
+.gnb-menu{display:flex;gap:1px;}
+.gnb-tab{padding:6px 14px;font-size:11px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;}
+.gnb-tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+.gnb-tab:hover:not(.active){color:var(--white);}
+.gnb-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.gnb-clock{font-size:16px;font-weight:700;color:var(--yellow);font-family:'Courier New',monospace;letter-spacing:2px;}
+.gnb-date{font-size:9px;color:var(--muted);text-align:right;}
+.gnb-user{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border2);border-radius:3px;}
+.user-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);height:76px;border-bottom:1px solid var(--border);background:var(--panel);}
+.kpi-cell{border-right:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;position:relative;overflow:hidden;}
+.kpi-cell:last-child{border-right:none;}
+.kpi-cell::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-cell.o::after{background:var(--orange);}
+.kpi-cell.g::after{background:var(--green);}
+.kpi-cell.y::after{background:var(--yellow);}
+.kpi-cell.r::after{background:var(--red);}
+.kpi-cell.c::after{background:var(--cyan);}
+.kpi-icon{font-size:22px;flex-shrink:0;}
+.kpi-info{display:flex;flex-direction:column;gap:2px;}
+.kpi-label{font-size:10px;color:var(--muted);letter-spacing:0.3px;}
+.kpi-val{font-size:26px;font-weight:700;font-family:'Courier New',monospace;line-height:1;}
+.kpi-cell.o .kpi-val{color:var(--orange);}
+.kpi-cell.g .kpi-val{color:var(--green);}
+.kpi-cell.y .kpi-val{color:var(--yellow);}
+.kpi-cell.r .kpi-val{color:var(--red);}
+.kpi-cell.c .kpi-val{color:var(--cyan);}
+.kpi-unit{font-size:10px;color:var(--muted);margin-top:1px;}
+
+/* MAIN */
+.main-body{display:grid;grid-template-columns:320px 1fr 380px;height:calc(1080px - 46px - 76px - 26px);overflow:hidden;}
+.panel{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.ph{height:32px;background:var(--panel2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:7px;flex-shrink:0;}
+.ph-dot{width:6px;height:6px;border-radius:50%;}
+.ph-dot.o{background:var(--orange);}
+.ph-dot.g{background:var(--green);}
+.ph-dot.r{background:var(--red);animation:blink 1s infinite;}
+.ph-dot.c{background:var(--cyan);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.ph-title{font-size:11px;font-weight:700;color:var(--orange);letter-spacing:0.8px;}
+.ph-right{margin-left:auto;display:flex;gap:5px;}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:2px;}
+.badge.o{background:rgba(255,153,0,0.13);color:var(--orange);border:1px solid rgba(255,153,0,0.28);}
+.badge.g{background:rgba(68,204,22,0.1);color:var(--green);border:1px solid rgba(68,204,22,0.22);}
+.badge.r{background:rgba(255,51,85,0.13);color:var(--red);border:1px solid rgba(255,51,85,0.28);}
+.badge.y{background:rgba(245,216,0,0.1);color:var(--yellow);border:1px solid rgba(245,216,0,0.22);}
+.badge.mu{background:rgba(106,90,58,0.2);color:var(--muted);border:1px solid rgba(106,90,58,0.3);}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel2);}
+.tab{padding:7px 14px;font-size:11px;color:var(--muted);cursor:pointer;border-right:1px solid var(--border);border-bottom:2px solid transparent;transition:all 0.15s;}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);background:rgba(255,153,0,0.04);}
+
+/* 좌: 재고 현황 */
+.inv-panel{grid-column:1;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--panel);overflow:hidden;}
+.inv-summary{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);flex-shrink:0;}
+.inv-stat{padding:10px 12px;border-right:1px solid var(--border);}
+.inv-stat:nth-child(2n){border-right:none;}
+.inv-stat:nth-child(3),.inv-stat:nth-child(4){border-top:1px solid var(--border);}
+.is-lbl{font-size:9px;color:var(--muted);margin-bottom:3px;}
+.is-val{font-size:20px;font-weight:700;font-family:'Courier New',monospace;}
+.is-val.o{color:var(--orange);}
+.is-val.g{color:var(--green);}
+.is-val.y{color:var(--yellow);}
+.is-val.r{color:var(--red);}
+.inv-list{flex:1;overflow-y:auto;}
+.inv-list::-webkit-scrollbar{width:4px;}
+.inv-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.inv-row{display:grid;grid-template-columns:1fr 70px 60px;align-items:center;height:36px;padding:0 10px;border-bottom:1px solid rgba(42,37,24,0.7);cursor:pointer;transition:background 0.1s;}
+.inv-row:hover{background:rgba(255,153,0,0.04);}
+.inv-row.low{background:rgba(255,51,85,0.05);}
+.inv-row.high{background:rgba(68,204,22,0.03);}
+.inv-name{font-size:11px;color:var(--white);}
+.inv-qty{font-size:12px;font-weight:700;font-family:'Courier New',monospace;text-align:right;}
+.inv-qty.r{color:var(--red);}
+.inv-qty.g{color:var(--green);}
+.inv-qty.o{color:var(--orange);}
+.inv-status{text-align:right;}
+
+/* 중: 입출고 + 배차 */
+.center-panel{grid-column:2;display:flex;flex-direction:column;overflow:hidden;}
+.inout-section{flex:1;display:flex;flex-direction:column;border-bottom:1px solid var(--border);overflow:hidden;}
+.scroll-wrap{flex:1;overflow-y:auto;}
+.scroll-wrap::-webkit-scrollbar{width:4px;}
+.scroll-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--panel2);position:sticky;top:0;z-index:1;}
+th{font-size:10px;font-weight:700;color:var(--orange);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border2);border-right:1px solid var(--border);}
+th:last-child{border-right:none;}
+td{font-size:11px;padding:6px 10px;border-bottom:1px solid rgba(42,37,24,0.6);border-right:1px solid rgba(42,37,24,0.5);color:var(--white);vertical-align:middle;}
+td:last-child{border-right:none;}
+tbody tr:hover td{background:rgba(255,153,0,0.03);}
+tbody tr.in-row td{background:rgba(68,204,22,0.04);}
+tbody tr.out-row td{background:rgba(255,153,0,0.04);}
+tbody tr.alert-row td{background:rgba(255,51,85,0.05);}
+
+/* 배차 섹션 */
+.dispatch-section{height:230px;flex-shrink:0;display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--border);}
+.dispatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);flex:1;overflow:hidden;}
+.truck-card{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:5px;}
+.tc-header{display:flex;align-items:center;gap:6px;}
+.tc-icon{font-size:16px;}
+.tc-id{font-size:11px;font-weight:700;color:var(--white);}
+.tc-status-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex-shrink:0;}
+.tc-status-dot.g{background:var(--green);box-shadow:0 0 5px var(--green);}
+.tc-status-dot.o{background:var(--orange);}
+.tc-status-dot.r{background:var(--red);animation:blink 1s infinite;}
+.tc-status-dot.mu{background:var(--muted);}
+.tc-info{font-size:10px;color:var(--muted);}
+.tc-route{font-size:11px;color:var(--orange2);}
+.tc-progress-wrap{background:var(--border);border-radius:2px;height:4px;overflow:hidden;}
+.tc-progress{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--orange),var(--orange2));}
+.tc-eta{font-size:9px;color:var(--muted);text-align:right;}
+
+/* 우: 입출고 흐름 + 티커 */
+.right-panel{grid-column:3;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel);overflow:hidden;}
+.flow-section{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.flow-chart-wrap{flex:1;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.chart-title{font-size:10px;color:var(--muted);letter-spacing:0.5px;margin-bottom:4px;}
+/* 간단한 바 차트 */
+.bar-group{display:flex;flex-direction:column;gap:4px;}
+.bar-item{display:grid;grid-template-columns:60px 1fr 50px;align-items:center;gap:8px;}
+.bar-label{font-size:10px;color:var(--muted);text-align:right;}
+.bar-track{background:var(--border);border-radius:2px;height:10px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.bar-fill.o{background:linear-gradient(90deg,#6a3a00,var(--orange));}
+.bar-fill.g{background:linear-gradient(90deg,#1a4a00,var(--green));}
+.bar-val{font-size:10px;font-family:'Courier New',monospace;text-align:right;}
+.bar-val.o{color:var(--orange);}
+.bar-val.g{color:var(--green);}
+/* 선 차트 (SVG) */
+.line-chart-wrap{flex:1;min-height:160px;}
+.line-chart-wrap svg{width:100%;height:100%;}
+/* 차량 통계 */
+.vehicle-stats{border-top:1px solid var(--border);padding:10px;flex-shrink:0;}
+.vs-title{font-size:10px;color:var(--muted);margin-bottom:8px;letter-spacing:0.5px;}
+.vs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.vs-card{padding:8px;background:var(--panel2);border:1px solid var(--border);border-radius:3px;text-align:center;}
+.vs-val{font-size:18px;font-weight:700;font-family:'Courier New',monospace;}
+.vs-val.o{color:var(--orange);}
+.vs-val.g{color:var(--green);}
+.vs-val.mu{color:var(--muted);}
+.vs-lbl{font-size:9px;color:var(--muted);}
+
+/* 이벤트 섹션 (bottom of right) */
+.event-section{height:200px;flex-shrink:0;border-top:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.ev-table-wrap{flex:1;overflow-y:auto;}
+.ev-table-wrap::-webkit-scrollbar{width:3px;}
+.ev-table-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+.ev-row{display:grid;grid-template-columns:28px 80px 1fr 55px;align-items:center;height:28px;padding:0 10px;border-bottom:1px solid rgba(42,37,24,0.5);}
+.ev-row.ev-head{background:var(--panel2);position:sticky;top:0;z-index:1;}
+.ev-cell{font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ev-cell.lbl{font-weight:700;color:var(--orange);}
+.ev-cell.mono{font-family:'Courier New',monospace;color:var(--muted);}
+.ev-grade{width:20px;height:16px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;}
+.ev-grade.o{background:rgba(255,153,0,0.18);color:var(--orange);border:1px solid rgba(255,153,0,0.35);}
+.ev-grade.g{background:rgba(68,204,22,0.12);color:var(--green);border:1px solid rgba(68,204,22,0.25);}
+.ev-grade.no{background:rgba(106,90,58,0.2);color:var(--muted);border:1px solid rgba(106,90,58,0.3);}
+.ev-grade.r{background:rgba(255,51,85,0.15);color:var(--red);border:1px solid rgba(255,51,85,0.3);}
+
+/* STATUS BAR */
+.statusbar{height:26px;background:#080700;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:14px;flex-shrink:0;}
+.sb-item{display:flex;align-items:center;gap:5px;}
+.sb-dot{width:5px;height:5px;border-radius:50%;}
+.sb-dot.g{background:var(--green);}
+.sb-dot.o{background:var(--orange);}
+.sb-dot.r{background:var(--red);animation:blink 1s infinite;}
+.sb-text{font-size:10px;color:var(--muted);}
+.sb-div{width:1px;height:14px;background:var(--border2);}
+.sb-ticker-wrap{margin-left:auto;flex:1;max-width:600px;overflow:hidden;}
+.sb-ticker{font-size:10px;color:var(--yellow);white-space:nowrap;animation:ticker 30s linear infinite;}
+@keyframes ticker{from{transform:translateX(100%);}to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+
+<!-- GNB -->
+<div class="gnb">
+  <div class="gnb-logo" style="display:flex;align-items:center;gap:9px;border-right:1px solid var(--border2);padding-right:14px;margin-right:4px;">
+    <div class="logo-box">LB</div>
+    <div class="logo-text">
+      <div class="logo-main">LOBIT</div>
+      <div class="logo-sub">물류 창고 통합 관제 시스템</div>
+    </div>
+  </div>
+  <nav class="gnb-menu">
+    <div class="gnb-tab active">물류 창고 현황</div>
+    <div class="gnb-tab">입출고 이력</div>
+    <div class="gnb-tab">배차 관리</div>
+    <div class="gnb-tab">재고 분석</div>
+    <div class="gnb-tab">통계 보고서</div>
+  </nav>
+  <div class="gnb-right">
+    <div class="gnb-time-block" style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
+      <div class="gnb-clock" id="gnbClock">--:--:--</div>
+      <div class="gnb-date" id="gnbDate">2026-04-24 (금)</div>
+    </div>
+    <div class="gnb-user">
+      <div class="user-dot"></div>
+      <div style="font-size:11px;color:var(--white);">물류팀장 (admin)</div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi-cell o">
+    <div class="kpi-icon">📦</div>
+    <div class="kpi-info">
+      <div class="kpi-label">금일 입고</div>
+      <div class="kpi-val">1,247</div>
+      <div class="kpi-unit">팔레트</div>
+    </div>
+  </div>
+  <div class="kpi-cell g">
+    <div class="kpi-icon">🚚</div>
+    <div class="kpi-info">
+      <div class="kpi-label">금일 출고</div>
+      <div class="kpi-val">983</div>
+      <div class="kpi-unit">팔레트</div>
+    </div>
+  </div>
+  <div class="kpi-cell y">
+    <div class="kpi-icon">🏭</div>
+    <div class="kpi-info">
+      <div class="kpi-label">재고 현황</div>
+      <div class="kpi-val">24,816</div>
+      <div class="kpi-unit">SKU 기준</div>
+    </div>
+  </div>
+  <div class="kpi-cell c">
+    <div class="kpi-icon">🚛</div>
+    <div class="kpi-info">
+      <div class="kpi-label">운행 차량</div>
+      <div class="kpi-val">18<span style="font-size:14px;color:var(--muted)">/24</span></div>
+      <div class="kpi-unit">대 운행 중</div>
+    </div>
+  </div>
+  <div class="kpi-cell r">
+    <div class="kpi-icon">⚠️</div>
+    <div class="kpi-info">
+      <div class="kpi-label">재고 부족</div>
+      <div class="kpi-val">7</div>
+      <div class="kpi-unit">품목 긴급 보충</div>
+    </div>
+  </div>
+  <div class="kpi-cell g">
+    <div class="kpi-icon">📊</div>
+    <div class="kpi-info">
+      <div class="kpi-label">창고 가동률</div>
+      <div class="kpi-val">94<span style="font-size:14px;">%</span></div>
+      <div class="kpi-unit">정상 운영</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN BODY -->
+<div class="main-body">
+
+  <!-- 좌: 재고 현황 -->
+  <div class="inv-panel">
+    <div class="ph">
+      <div class="ph-dot o"></div>
+      <div class="ph-title">재고 현황</div>
+      <div class="ph-right">
+        <span class="badge r">부족 7</span>
+        <span class="badge o">주의 12</span>
+      </div>
+    </div>
+    <div class="inv-summary">
+      <div class="inv-stat">
+        <div class="is-lbl">총 재고량</div>
+        <div class="is-val o">24,816</div>
+      </div>
+      <div class="inv-stat">
+        <div class="is-lbl">SKU 종류</div>
+        <div class="is-val y">384</div>
+      </div>
+      <div class="inv-stat" style="border-top:1px solid var(--border);">
+        <div class="is-lbl">가용 로케이션</div>
+        <div class="is-val g">1,240</div>
+      </div>
+      <div class="inv-stat" style="border-top:1px solid var(--border);">
+        <div class="is-lbl">부족 품목</div>
+        <div class="is-val r">7</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active">전체 (384)</div>
+      <div class="tab">부족 (7)</div>
+      <div class="tab">주의 (12)</div>
+    </div>
+    <div class="inv-list">
+      <div class="inv-row low">
+        <div class="inv-name">📦 전자부품 A-101</div>
+        <div class="inv-qty r">12</div>
+        <div class="inv-status"><span class="badge r">부족</span></div>
+      </div>
+      <div class="inv-row low">
+        <div class="inv-name">📦 반도체 칩 B-220</div>
+        <div class="inv-qty r">8</div>
+        <div class="inv-status"><span class="badge r">부족</span></div>
+      </div>
+      <div class="inv-row low">
+        <div class="inv-name">📦 배터리 셀 C-350</div>
+        <div class="inv-qty r">3</div>
+        <div class="inv-status"><span class="badge r">부족</span></div>
+      </div>
+      <div class="inv-row">
+        <div class="inv-name">📦 케이블 어셈블리</div>
+        <div class="inv-qty o">45</div>
+        <div class="inv-status"><span class="badge o">주의</span></div>
+      </div>
+      <div class="inv-row">
+        <div class="inv-name">📦 PCB 기판 D-110</div>
+        <div class="inv-qty o">62</div>
+        <div class="inv-status"><span class="badge o">주의</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 포장재 박스 L</div>
+        <div class="inv-qty g">2,840</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 완충재 버블랩</div>
+        <div class="inv-qty g">1,520</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 센서 모듈 S-800</div>
+        <div class="inv-qty g">380</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 냉각 팬 유닛</div>
+        <div class="inv-qty g">215</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 파워 서플라이</div>
+        <div class="inv-qty g">178</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 메모리 모듈 DDR5</div>
+        <div class="inv-qty g">520</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+      <div class="inv-row high">
+        <div class="inv-name">📦 SSD 스토리지 2TB</div>
+        <div class="inv-qty g">144</div>
+        <div class="inv-status"><span class="badge g">정상</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 중: 입출고 + 배차 -->
+  <div class="center-panel">
+    <div class="inout-section">
+      <div class="ph">
+        <div class="ph-dot o"></div>
+        <div class="ph-title">입출고 현황</div>
+        <div class="ph-right">
+          <span class="badge g">입고 1,247</span>
+          <span class="badge o">출고 983</span>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">전체 (38)</div>
+        <div class="tab">입고 (22)</div>
+        <div class="tab">출고 (16)</div>
+        <div class="tab">지연 (3)</div>
+      </div>
+      <div class="scroll-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28px;">#</th>
+              <th style="width:80px;">처리시간</th>
+              <th style="width:50px;">유형</th>
+              <th style="width:100px;">거래처</th>
+              <th>품목 / 상세</th>
+              <th style="width:70px;">수량</th>
+              <th style="width:80px;">담당자</th>
+              <th style="width:60px;">상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="in-row">
+              <td style="color:var(--muted);font-size:10px;">001</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">18:30:12</td>
+              <td><span class="badge g">입고</span></td>
+              <td style="font-size:10px;">삼성전자</td>
+              <td>전자부품 A-101 (반도체 키트) 긴급 보충</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">+500팔</td>
+              <td style="font-size:10px;">이창훈</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+            <tr class="out-row">
+              <td style="color:var(--muted);font-size:10px;">002</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">18:15:44</td>
+              <td><span class="badge o">출고</span></td>
+              <td style="font-size:10px;">현대모비스</td>
+              <td>배터리 셀 C-350 (OEM 공급) — A동 3번 게이트</td>
+              <td style="font-family:'Courier New',monospace;color:var(--orange);">-280팔</td>
+              <td style="font-size:10px;">박수진</td>
+              <td><span class="badge o">진행</span></td>
+            </tr>
+            <tr class="alert-row">
+              <td style="color:var(--muted);font-size:10px;">003</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">17:58:30</td>
+              <td><span class="badge o">출고</span></td>
+              <td style="font-size:10px;">LG전자</td>
+              <td style="color:var(--red);">📦 PCB 기판 D-110 — 재고 부족으로 부분 출고 처리</td>
+              <td style="font-family:'Courier New',monospace;color:var(--red);">-40/80</td>
+              <td style="font-size:10px;">김태현</td>
+              <td><span class="badge r">지연</span></td>
+            </tr>
+            <tr class="in-row">
+              <td style="color:var(--muted);font-size:10px;">004</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">17:42:18</td>
+              <td><span class="badge g">입고</span></td>
+              <td style="font-size:10px;">SK하이닉스</td>
+              <td>메모리 모듈 DDR5 32GB (신규 입고)</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">+320팔</td>
+              <td style="font-size:10px;">이창훈</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+            <tr class="out-row">
+              <td style="color:var(--muted);font-size:10px;">005</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">17:25:05</td>
+              <td><span class="badge o">출고</span></td>
+              <td style="font-size:10px;">KT</td>
+              <td>SSD 스토리지 2TB (데이터센터 납품)</td>
+              <td style="font-family:'Courier New',monospace;color:var(--orange);">-96팔</td>
+              <td style="font-size:10px;">정민수</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+            <tr class="in-row">
+              <td style="color:var(--muted);font-size:10px;">006</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">16:50:22</td>
+              <td><span class="badge g">입고</span></td>
+              <td style="font-size:10px;">인텔코리아</td>
+              <td>파워 서플라이 2000W (서버용)</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">+178팔</td>
+              <td style="font-size:10px;">박수진</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+            <tr class="out-row">
+              <td style="color:var(--muted);font-size:10px;">007</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">16:30:10</td>
+              <td><span class="badge o">출고</span></td>
+              <td style="font-size:10px;">네이버클라우드</td>
+              <td>냉각 팬 유닛 (IDC 설비 납품)</td>
+              <td style="font-family:'Courier New',monospace;color:var(--orange);">-120팔</td>
+              <td style="font-size:10px;">김태현</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+            <tr class="in-row">
+              <td style="color:var(--muted);font-size:10px;">008</td>
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">15:44:55</td>
+              <td><span class="badge g">입고</span></td>
+              <td style="font-size:10px;">LS일렉트릭</td>
+              <td>케이블 어셈블리 UTP Cat.8 (네트워크용)</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">+240팔</td>
+              <td style="font-size:10px;">이창훈</td>
+              <td><span class="badge g">완료</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 배차 현황 -->
+    <div class="dispatch-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">차량 배차 현황</div>
+        <div class="ph-right">
+          <span class="badge g">운행 18</span>
+          <span class="badge mu">대기 6</span>
+        </div>
+      </div>
+      <div class="dispatch-grid">
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #001</div><div class="tc-status-dot g"></div></div>
+          <div class="tc-route">서울 → 부산 (납품)</div>
+          <div class="tc-info">현대모비스 배터리셀 C-350</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:68%;"></div></div>
+          <div class="tc-eta">ETA 21:30 · 진행 68%</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #002</div><div class="tc-status-dot g"></div></div>
+          <div class="tc-route">인천 → 서울 (입고)</div>
+          <div class="tc-info">삼성전자 전자부품 A-101</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:45%;"></div></div>
+          <div class="tc-eta">ETA 19:15 · 진행 45%</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #003</div><div class="tc-status-dot o"></div></div>
+          <div class="tc-route">대전 → 서울 (지연)</div>
+          <div class="tc-info">LG전자 PCB 기판 D-110</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:30%;background:linear-gradient(90deg,#3a1500,var(--orange));"></div></div>
+          <div class="tc-eta" style="color:var(--orange);">ETA 22:00 · 30분 지연</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #004</div><div class="tc-status-dot g"></div></div>
+          <div class="tc-route">춘천 → 서울 (입고)</div>
+          <div class="tc-info">SK하이닉스 메모리 모듈</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:82%;"></div></div>
+          <div class="tc-eta">ETA 18:50 · 진행 82%</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #005</div><div class="tc-status-dot g"></div></div>
+          <div class="tc-route">서울 → 춘천 (납품)</div>
+          <div class="tc-info">KT SSD 스토리지 2TB</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:55%;"></div></div>
+          <div class="tc-eta">ETA 20:30 · 진행 55%</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #006</div><div class="tc-status-dot mu"></div></div>
+          <div class="tc-route">대기 중 (배차 준비)</div>
+          <div class="tc-info">네이버클라우드 냉각팬 예약</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:0%;"></div></div>
+          <div class="tc-eta" style="color:var(--muted);">출발 예정 19:00</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #007</div><div class="tc-status-dot g"></div></div>
+          <div class="tc-route">서울 → 광주 (납품)</div>
+          <div class="tc-info">LS일렉트릭 케이블 어셈블리</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:22%;"></div></div>
+          <div class="tc-eta">ETA 23:30 · 진행 22%</div>
+        </div>
+        <div class="truck-card">
+          <div class="tc-header"><div class="tc-icon">🚛</div><div class="tc-id">차량 #008</div><div class="tc-status-dot r"></div></div>
+          <div class="tc-route" style="color:var(--red);">점검 중 (정비소)</div>
+          <div class="tc-info">엔진 오일 교체 · 복귀 예정</div>
+          <div class="tc-progress-wrap"><div class="tc-progress" style="width:0%;background:var(--red);"></div></div>
+          <div class="tc-eta" style="color:var(--red);">복귀 예정 20:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우: 흐름 차트 + 통계 -->
+  <div class="right-panel">
+    <div class="flow-section">
+      <div class="ph">
+        <div class="ph-dot o"></div>
+        <div class="ph-title">입출고 추이 (금일)</div>
+      </div>
+      <div class="flow-chart-wrap">
+        <div class="chart-title">▸ 구역별 입고 현황 (팔레트)</div>
+        <div class="bar-group">
+          <div class="bar-item">
+            <div class="bar-label">A구역</div>
+            <div class="bar-track"><div class="bar-fill g" style="width:85%;"></div></div>
+            <div class="bar-val g">425</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">B구역</div>
+            <div class="bar-track"><div class="bar-fill g" style="width:62%;"></div></div>
+            <div class="bar-val g">310</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">C구역</div>
+            <div class="bar-track"><div class="bar-fill g" style="width:78%;"></div></div>
+            <div class="bar-val g">390</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">D구역</div>
+            <div class="bar-track"><div class="bar-fill g" style="width:24%;"></div></div>
+            <div class="bar-val g">122</div>
+          </div>
+        </div>
+        <div class="chart-title" style="margin-top:8px;">▸ 구역별 출고 현황 (팔레트)</div>
+        <div class="bar-group">
+          <div class="bar-item">
+            <div class="bar-label">A구역</div>
+            <div class="bar-track"><div class="bar-fill o" style="width:72%;"></div></div>
+            <div class="bar-val o">356</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">B구역</div>
+            <div class="bar-track"><div class="bar-fill o" style="width:45%;"></div></div>
+            <div class="bar-val o">221</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">C구역</div>
+            <div class="bar-track"><div class="bar-fill o" style="width:58%;"></div></div>
+            <div class="bar-val o">288</div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">D구역</div>
+            <div class="bar-track"><div class="bar-fill o" style="width:24%;"></div></div>
+            <div class="bar-val o">118</div>
+          </div>
+        </div>
+
+        <!-- 간단한 선 차트 (SVG) -->
+        <div class="chart-title" style="margin-top:8px;">▸ 시간별 처리량 추이</div>
+        <div class="line-chart-wrap">
+          <svg viewBox="0 0 340 100" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#44cc16" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#44cc16" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="oFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff9900" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#ff9900" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- 그리드 -->
+            <line x1="0" y1="25" x2="340" y2="25" stroke="#2a2518" stroke-width="0.5"/>
+            <line x1="0" y1="50" x2="340" y2="50" stroke="#2a2518" stroke-width="0.5"/>
+            <line x1="0" y1="75" x2="340" y2="75" stroke="#2a2518" stroke-width="0.5"/>
+            <!-- 입고 라인 -->
+            <polyline fill="url(#gFill)" stroke="none"
+              points="0,100 30,72 60,58 90,48 120,40 150,32 180,28 210,35 240,30 270,22 300,18 340,15 340,100"/>
+            <polyline fill="none" stroke="#44cc16" stroke-width="1.5"
+              points="0,72 30,72 60,58 90,48 120,40 150,32 180,28 210,35 240,30 270,22 300,18 340,15"/>
+            <!-- 출고 라인 -->
+            <polyline fill="url(#oFill)" stroke="none"
+              points="0,100 30,85 60,78 90,68 120,60 150,55 180,50 210,58 240,52 270,45 300,40 340,38 340,100"/>
+            <polyline fill="none" stroke="#ff9900" stroke-width="1.5"
+              points="0,85 30,85 60,78 90,68 120,60 150,55 180,50 210,58 240,52 270,45 300,40 340,38"/>
+            <!-- X 레이블 -->
+            <text x="0" y="98" font-size="7" fill="#6a5a3a">09:00</text>
+            <text x="80" y="98" font-size="7" fill="#6a5a3a">12:00</text>
+            <text x="165" y="98" font-size="7" fill="#6a5a3a">15:00</text>
+            <text x="250" y="98" font-size="7" fill="#6a5a3a">18:00</text>
+          </svg>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:4px;">
+          <div style="display:flex;align-items:center;gap:4px;"><div style="width:12px;height:2px;background:var(--green);"></div><span style="font-size:9px;color:var(--muted);">입고</span></div>
+          <div style="display:flex;align-items:center;gap:4px;"><div style="width:12px;height:2px;background:var(--orange);"></div><span style="font-size:9px;color:var(--muted);">출고</span></div>
+        </div>
+      </div>
+      <div class="vehicle-stats">
+        <div class="vs-title">▸ 차량 현황 요약</div>
+        <div class="vs-grid">
+          <div class="vs-card"><div class="vs-val o">18</div><div class="vs-lbl">운행 중</div></div>
+          <div class="vs-card"><div class="vs-val g">3</div><div class="vs-lbl">귀환 중</div></div>
+          <div class="vs-card"><div class="vs-val mu">3</div><div class="vs-lbl">대기/정비</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 이벤트 섹션 -->
+    <div class="event-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">입출고 이벤트 로그</div>
+        <div class="ph-right"><span class="badge y">금일 38건</span></div>
+      </div>
+      <div class="ev-table-wrap">
+        <div class="ev-row ev-head">
+          <div class="ev-cell lbl">#</div>
+          <div class="ev-cell lbl">시간</div>
+          <div class="ev-cell lbl">내용</div>
+          <div class="ev-cell lbl">상태</div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade g">입고</div></div>
+          <div class="ev-cell mono">18:30:12</div>
+          <div class="ev-cell">삼성전자 A-101 500팔레트 긴급 입고 처리 완료</div>
+          <div class="ev-cell"><div class="ev-grade g" style="width:auto;padding:0 5px;">완료</div></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade o">출고</div></div>
+          <div class="ev-cell mono">18:15:44</div>
+          <div class="ev-cell">현대모비스 배터리셀 280팔레트 출고 진행 중</div>
+          <div class="ev-cell"><div class="ev-grade o" style="width:auto;padding:0 5px;">진행</div></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade r">지연</div></div>
+          <div class="ev-cell mono">17:58:30</div>
+          <div class="ev-cell" style="color:var(--red);">PCB D-110 재고 부족 — 부분 출고 (40/80) LG전자</div>
+          <div class="ev-cell"><div class="ev-grade r" style="width:auto;padding:0 5px;">지연</div></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade g">입고</div></div>
+          <div class="ev-cell mono">17:42:18</div>
+          <div class="ev-cell">SK하이닉스 DDR5 메모리 320팔레트 입고 완료</div>
+          <div class="ev-cell"><div class="ev-grade g" style="width:auto;padding:0 5px;">완료</div></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade no">NO</div></div>
+          <div class="ev-cell mono">17:25:05</div>
+          <div class="ev-cell">KT SSD 2TB 96팔레트 출고 완료 — 차량 #005 출발</div>
+          <div class="ev-cell"><div class="ev-grade g" style="width:auto;padding:0 5px;">완료</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-item"><div class="sb-dot g"></div><span class="sb-text">시스템 정상</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot r"></div><span class="sb-text">재고 부족 7품목</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot o"></div><span class="sb-text">차량 #003 지연</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot g"></div><span class="sb-text">창고 가동률 94%</span></div>
+  <div class="sb-ticker-wrap">
+    <div class="sb-ticker">
+      📦 [18:30] 삼성전자 전자부품 A-101 500팔레트 긴급 입고 완료 &nbsp;|&nbsp;
+      🚚 [18:15] 현대모비스 배터리셀 출고 진행 중 — 차량 #001 운행 68% &nbsp;|&nbsp;
+      ⚠ [17:58] PCB D-110 재고 부족 — 부분 출고 처리 지연 &nbsp;|&nbsp;
+      ✓ [17:42] SK하이닉스 DDR5 메모리 입고 완료 (320팔레트)
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function pad(n){return String(n).padStart(2,'0');}
+  function tick(){
+    var now=new Date();
+    var t=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    var d=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+    var days=['일','월','화','수','목','금','토'];
+    var e=document.getElementById('gnbClock');if(e)e.textContent=t;
+    var f=document.getElementById('gnbDate');if(f)f.textContent=d+' ('+days[now.getDay()]+')';
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

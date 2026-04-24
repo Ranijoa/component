@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>REBIT 환경 모니터링</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07080f;
+  --panel:#0b0d18;
+  --panel2:#0e1020;
+  --border:#182030;
+  --border2:#1e2840;
+  --cyan:#06b6d4;
+  --cyan2:#00d4e8;
+  --teal:#10b981;
+  --teal2:#34d399;
+  --teal-dim:#0a2a1e;
+  --yellow:#f5d800;
+  --green:#44cc16;
+  --red:#ff3355;
+  --orange:#ff9900;
+  --sky:#38bdf8;
+  --white:#d0e8f0;
+  --muted:#3a5570;
+  --muted2:#1e3048;
+}
+html,body{width:1920px;height:1080px;overflow:hidden;}
+body{background:var(--bg);color:var(--white);font-family:'Malgun Gothic','맑은 고딕',Arial,sans-serif;font-size:12px;}
+
+/* GNB */
+.gnb{height:46px;background:linear-gradient(180deg,#0a1020 0%,#060a14 100%);border-bottom:2px solid #0e2840;display:flex;align-items:center;padding:0 16px;gap:14px;}
+.logo-box{width:32px;height:32px;border-radius:5px;background:linear-gradient(135deg,#063a50,#0a5a70);border:1px solid #0e4060;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--cyan);letter-spacing:-1px;}
+.logo-text{display:flex;flex-direction:column;gap:1px;}
+.logo-main{font-size:14px;font-weight:700;color:var(--cyan);letter-spacing:2px;}
+.logo-sub{font-size:9px;color:var(--muted);}
+.gnb-div{width:1px;height:28px;background:var(--border2);margin:0 4px;}
+.gnb-menu{display:flex;gap:1px;}
+.gnb-tab{padding:6px 14px;font-size:11px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;}
+.gnb-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+.gnb-tab:hover:not(.active){color:var(--white);}
+.gnb-right{margin-left:auto;display:flex;align-items:center;gap:12px;}
+.gnb-clock{font-size:16px;font-weight:700;color:var(--yellow);font-family:'Courier New',monospace;letter-spacing:2px;}
+.gnb-date{font-size:9px;color:var(--muted);text-align:right;}
+.gnb-user{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--border2);border-radius:3px;}
+.user-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);height:76px;border-bottom:1px solid var(--border);background:var(--panel);}
+.kpi-cell{border-right:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;position:relative;overflow:hidden;}
+.kpi-cell:last-child{border-right:none;}
+.kpi-cell::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi-cell.c::after{background:var(--cyan);}
+.kpi-cell.t::after{background:var(--teal);}
+.kpi-cell.g::after{background:var(--green);}
+.kpi-cell.y::after{background:var(--yellow);}
+.kpi-cell.r::after{background:var(--red);}
+.kpi-cell.s::after{background:var(--sky);}
+.kpi-icon{font-size:22px;flex-shrink:0;}
+.kpi-info{display:flex;flex-direction:column;gap:2px;}
+.kpi-label{font-size:10px;color:var(--muted);letter-spacing:0.3px;}
+.kpi-val{font-size:26px;font-weight:700;font-family:'Courier New',monospace;line-height:1;}
+.kpi-cell.c .kpi-val{color:var(--cyan);}
+.kpi-cell.t .kpi-val{color:var(--teal2);}
+.kpi-cell.g .kpi-val{color:var(--green);}
+.kpi-cell.y .kpi-val{color:var(--yellow);}
+.kpi-cell.r .kpi-val{color:var(--red);}
+.kpi-cell.s .kpi-val{color:var(--sky);}
+.kpi-unit{font-size:10px;color:var(--muted);margin-top:1px;}
+
+/* MAIN */
+.main-body{display:grid;grid-template-columns:340px 1fr 360px;height:calc(1080px - 46px - 76px - 26px);overflow:hidden;}
+.ph{height:32px;background:var(--panel2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 10px;gap:7px;flex-shrink:0;}
+.ph-dot{width:6px;height:6px;border-radius:50%;}
+.ph-dot.c{background:var(--cyan);}
+.ph-dot.t{background:var(--teal);}
+.ph-dot.g{background:var(--green);}
+.ph-dot.r{background:var(--red);animation:blink 1s infinite;}
+.ph-dot.y{background:var(--yellow);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.2;}}
+.ph-title{font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:0.8px;}
+.ph-right{margin-left:auto;display:flex;gap:5px;}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:2px;}
+.badge.c{background:rgba(6,182,212,0.1);color:var(--cyan);border:1px solid rgba(6,182,212,0.2);}
+.badge.t{background:rgba(16,185,129,0.1);color:var(--teal2);border:1px solid rgba(16,185,129,0.2);}
+.badge.g{background:rgba(68,204,22,0.1);color:var(--green);border:1px solid rgba(68,204,22,0.22);}
+.badge.r{background:rgba(255,51,85,0.13);color:var(--red);border:1px solid rgba(255,51,85,0.28);}
+.badge.y{background:rgba(245,216,0,0.1);color:var(--yellow);border:1px solid rgba(245,216,0,0.22);}
+.badge.mu{background:rgba(58,85,112,0.2);color:var(--muted);border:1px solid rgba(58,85,112,0.3);}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel2);}
+.tab{padding:7px 14px;font-size:11px;color:var(--muted);cursor:pointer;border-right:1px solid var(--border);border-bottom:2px solid transparent;transition:all 0.15s;}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:rgba(6,182,212,0.04);}
+table{width:100%;border-collapse:collapse;}
+thead tr{background:var(--panel2);position:sticky;top:0;z-index:1;}
+th{font-size:10px;font-weight:700;color:var(--cyan);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border2);border-right:1px solid var(--border);}
+th:last-child{border-right:none;}
+td{font-size:11px;padding:6px 10px;border-bottom:1px solid rgba(24,32,48,0.7);border-right:1px solid rgba(24,32,48,0.6);color:var(--white);vertical-align:middle;}
+td:last-child{border-right:none;}
+tbody tr:hover td{background:rgba(6,182,212,0.03);}
+tbody tr.good-row td{background:rgba(16,185,129,0.04);}
+tbody tr.warn-row td{background:rgba(255,153,0,0.04);}
+tbody tr.bad-row td{background:rgba(255,51,85,0.05);}
+
+/* ── 좌: RE100 달성현황 ── */
+.re100-panel{grid-column:1;display:flex;flex-direction:column;border-right:1px solid var(--border);background:var(--panel);overflow:hidden;}
+.re100-gauge-wrap{flex-shrink:0;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.gauge-circle{position:relative;width:140px;height:140px;}
+.gauge-circle svg{position:absolute;inset:0;}
+.gauge-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.gauge-pct{font-size:28px;font-weight:700;color:var(--teal2);font-family:'Courier New',monospace;}
+.gauge-lbl{font-size:9px;color:var(--muted);letter-spacing:0.5px;}
+.re100-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);flex-shrink:0;}
+.re100-detail-cell{padding:10px 12px;background:var(--panel);}
+.rdc-lbl{font-size:9px;color:var(--muted);margin-bottom:3px;}
+.rdc-val{font-size:16px;font-weight:700;font-family:'Courier New',monospace;}
+.rdc-val.c{color:var(--cyan);}
+.rdc-val.t{color:var(--teal2);}
+.rdc-val.y{color:var(--yellow);}
+.rdc-val.g{color:var(--green);}
+.energy-source-list{flex:1;overflow-y:auto;padding:10px;}
+.energy-source-list::-webkit-scrollbar{width:4px;}
+.energy-source-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.es-title{font-size:10px;color:var(--muted);letter-spacing:0.5px;margin-bottom:8px;}
+.es-item{margin-bottom:10px;}
+.es-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.es-name{font-size:11px;color:var(--white);}
+.es-val{font-size:11px;font-family:'Courier New',monospace;}
+.es-val.c{color:var(--cyan);}
+.es-val.t{color:var(--teal2);}
+.es-val.g{color:var(--green);}
+.es-val.y{color:var(--yellow);}
+.es-bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.es-bar-fill{height:100%;border-radius:3px;}
+.es-bar-fill.c{background:linear-gradient(90deg,#063a50,var(--cyan));}
+.es-bar-fill.t{background:linear-gradient(90deg,#063a2a,var(--teal2));}
+.es-bar-fill.g{background:linear-gradient(90deg,#1a4a00,var(--green));}
+.es-bar-fill.y{background:linear-gradient(90deg,#3a3000,var(--yellow));}
+
+/* ── 중: 센서 데이터 ── */
+.center-panel{grid-column:2;display:flex;flex-direction:column;overflow:hidden;}
+.sensor-section{flex:1;display:flex;flex-direction:column;border-bottom:1px solid var(--border);overflow:hidden;}
+.scroll-wrap{flex:1;overflow-y:auto;}
+.scroll-wrap::-webkit-scrollbar{width:4px;}
+.scroll-wrap::-webkit-scrollbar-thumb{background:var(--border2);}
+
+/* 차트 섹션 */
+.chart-section{height:260px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);}
+.chart-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);overflow:hidden;}
+.mini-chart{background:var(--panel);padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+.mc-title{font-size:10px;color:var(--muted);letter-spacing:0.5px;}
+.mc-val{font-size:18px;font-weight:700;font-family:'Courier New',monospace;}
+.mc-val.c{color:var(--cyan);}
+.mc-val.t{color:var(--teal2);}
+.mc-val.g{color:var(--green);}
+.mc-val.y{color:var(--yellow);}
+.mc-val.r{color:var(--red);}
+.mc-sparkline{flex:1;}
+.mc-sparkline svg{width:100%;height:100%;}
+.mc-footer{font-size:9px;color:var(--muted);}
+
+/* ── 우: 대기질 분석 ── */
+.right-panel{grid-column:3;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--panel);overflow:hidden;}
+.air-section{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.air-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:1px;background:var(--border);overflow:hidden;}
+.air-card{background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:5px;}
+.ac-label{font-size:10px;color:var(--muted);letter-spacing:0.5px;}
+.ac-val{font-size:24px;font-weight:700;font-family:'Courier New',monospace;line-height:1;}
+.ac-val.g{color:var(--green);}
+.ac-val.t{color:var(--teal2);}
+.ac-val.c{color:var(--cyan);}
+.ac-val.y{color:var(--yellow);}
+.ac-val.o{color:var(--orange);}
+.ac-val.r{color:var(--red);}
+.ac-unit{font-size:10px;color:var(--muted);}
+.ac-status{font-size:10px;font-weight:700;}
+.ac-status.g{color:var(--green);}
+.ac-status.t{color:var(--teal2);}
+.ac-status.y{color:var(--yellow);}
+.ac-status.o{color:var(--orange);}
+.ac-bar-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden;}
+.ac-bar-fill{height:100%;border-radius:2px;}
+.ac-bar-fill.g{background:var(--green);}
+.ac-bar-fill.t{background:var(--teal2);}
+.ac-bar-fill.c{background:var(--cyan);}
+.ac-bar-fill.y{background:var(--yellow);}
+.ac-bar-fill.o{background:var(--orange);}
+.air-summary{flex-shrink:0;padding:10px 12px;border-top:1px solid var(--border);}
+.as-title{font-size:10px;color:var(--muted);margin-bottom:6px;}
+.as-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.as-lbl{font-size:10px;color:var(--muted);}
+.as-val{font-size:11px;font-weight:700;}
+.as-val.g{color:var(--green);}
+.as-val.t{color:var(--teal2);}
+.as-val.y{color:var(--yellow);}
+
+/* 이벤트 */
+.event-section{height:180px;flex-shrink:0;border-top:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:var(--panel);}
+.ev-list{flex:1;overflow-y:auto;}
+.ev-list::-webkit-scrollbar{width:3px;}
+.ev-list::-webkit-scrollbar-thumb{background:var(--border2);}
+.ev-row{display:grid;grid-template-columns:28px 80px 1fr 55px;align-items:center;height:28px;padding:0 10px;border-bottom:1px solid rgba(24,32,48,0.5);}
+.ev-row.ev-head{background:var(--panel2);}
+.ev-cell{font-size:10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ev-cell.lbl{font-weight:700;color:var(--cyan);}
+.ev-cell.mono{font-family:'Courier New',monospace;color:var(--muted);}
+.ev-grade{width:20px;height:16px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;}
+.ev-grade.no{background:rgba(58,85,112,0.2);color:var(--muted);border:1px solid rgba(58,85,112,0.3);}
+.ev-grade.t{background:rgba(16,185,129,0.12);color:var(--teal2);border:1px solid rgba(16,185,129,0.25);}
+.ev-grade.y{background:rgba(245,216,0,0.1);color:var(--yellow);border:1px solid rgba(245,216,0,0.25);}
+.ev-grade.r{background:rgba(255,51,85,0.15);color:var(--red);border:1px solid rgba(255,51,85,0.3);}
+.ev-badge{font-size:9px;font-weight:700;padding:1px 5px;border-radius:2px;}
+.ev-badge.g{background:rgba(68,204,22,0.1);color:var(--green);border:1px solid rgba(68,204,22,0.22);}
+.ev-badge.y{background:rgba(245,216,0,0.1);color:var(--yellow);border:1px solid rgba(245,216,0,0.22);}
+
+/* STATUS BAR */
+.statusbar{height:26px;background:#050708;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:14px;flex-shrink:0;}
+.sb-item{display:flex;align-items:center;gap:5px;}
+.sb-dot{width:5px;height:5px;border-radius:50%;}
+.sb-dot.g{background:var(--green);}
+.sb-dot.c{background:var(--cyan);}
+.sb-dot.y{background:var(--yellow);}
+.sb-text{font-size:10px;color:var(--muted);}
+.sb-div{width:1px;height:14px;background:var(--border2);}
+.sb-ticker-wrap{margin-left:auto;flex:1;max-width:600px;overflow:hidden;}
+.sb-ticker{font-size:10px;color:var(--teal2);white-space:nowrap;animation:ticker 32s linear infinite;}
+@keyframes ticker{from{transform:translateX(100%);}to{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+
+<!-- GNB -->
+<div class="gnb">
+  <div style="display:flex;align-items:center;gap:9px;border-right:1px solid var(--border2);padding-right:14px;margin-right:4px;">
+    <div class="logo-box">RB</div>
+    <div class="logo-text">
+      <div class="logo-main">REBIT</div>
+      <div class="logo-sub">환경 통합 모니터링 시스템</div>
+    </div>
+  </div>
+  <nav class="gnb-menu">
+    <div class="gnb-tab active">환경 모니터링</div>
+    <div class="gnb-tab">RE100 현황</div>
+    <div class="gnb-tab">수질 분석</div>
+    <div class="gnb-tab">대기질 분석</div>
+    <div class="gnb-tab">통계 보고서</div>
+  </nav>
+  <div class="gnb-right">
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
+      <div class="gnb-clock" id="gnbClock">--:--:--</div>
+      <div class="gnb-date" id="gnbDate">2026-04-24 (금)</div>
+    </div>
+    <div class="gnb-user">
+      <div class="user-dot"></div>
+      <div style="font-size:11px;color:var(--white);">환경팀장 (admin)</div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI ROW -->
+<div class="kpi-row">
+  <div class="kpi-cell t">
+    <div class="kpi-icon">🌿</div>
+    <div class="kpi-info">
+      <div class="kpi-label">RE100 달성률</div>
+      <div class="kpi-val">78.4<span style="font-size:14px;">%</span></div>
+      <div class="kpi-unit">목표 100% / 2030</div>
+    </div>
+  </div>
+  <div class="kpi-cell c">
+    <div class="kpi-icon">☀️</div>
+    <div class="kpi-info">
+      <div class="kpi-label">태양광 발전량 (금일)</div>
+      <div class="kpi-val">24.7</div>
+      <div class="kpi-unit">MWh</div>
+    </div>
+  </div>
+  <div class="kpi-cell g">
+    <div class="kpi-icon">💧</div>
+    <div class="kpi-info">
+      <div class="kpi-label">수질 종합 등급</div>
+      <div class="kpi-val">1등급</div>
+      <div class="kpi-unit">24개 센서 정상</div>
+    </div>
+  </div>
+  <div class="kpi-cell s">
+    <div class="kpi-icon">🌬️</div>
+    <div class="kpi-info">
+      <div class="kpi-label">대기질 (AQI)</div>
+      <div class="kpi-val">42</div>
+      <div class="kpi-unit">좋음 · PM2.5 8μg</div>
+    </div>
+  </div>
+  <div class="kpi-cell y">
+    <div class="kpi-icon">⚡</div>
+    <div class="kpi-info">
+      <div class="kpi-label">탄소 저감량 (금일)</div>
+      <div class="kpi-val">12.3</div>
+      <div class="kpi-unit">tCO₂eq</div>
+    </div>
+  </div>
+  <div class="kpi-cell g">
+    <div class="kpi-icon">🌡️</div>
+    <div class="kpi-info">
+      <div class="kpi-label">실내 온도 (평균)</div>
+      <div class="kpi-val">22.4<span style="font-size:14px;">°</span></div>
+      <div class="kpi-unit">습도 48% · 정상</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN BODY -->
+<div class="main-body">
+
+  <!-- 좌: RE100 -->
+  <div class="re100-panel">
+    <div class="ph">
+      <div class="ph-dot t"></div>
+      <div class="ph-title">RE100 달성 현황</div>
+      <div class="ph-right"><span class="badge t">78.4%</span></div>
+    </div>
+    <div class="re100-gauge-wrap">
+      <div class="gauge-circle">
+        <svg viewBox="0 0 140 140">
+          <!-- 배경 원 -->
+          <circle cx="70" cy="70" r="58" fill="none" stroke="#182030" stroke-width="10"/>
+          <!-- 달성 원 (78.4%) -->
+          <circle cx="70" cy="70" r="58" fill="none" stroke="#10b981" stroke-width="10"
+            stroke-dasharray="363.3" stroke-dashoffset="78.5"
+            stroke-linecap="round" transform="rotate(-90 70 70)"/>
+          <!-- 목표선 -->
+          <circle cx="70" cy="70" r="58" fill="none" stroke="#06b6d4" stroke-width="2"
+            stroke-dasharray="2 4" transform="rotate(-90 70 70)" opacity="0.4"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-pct">78.4%</div>
+          <div class="gauge-lbl">RE100 달성</div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:11px;color:var(--muted);">목표까지 <span style="color:var(--yellow);font-weight:700;">21.6%</span> 남음 · 2030년 완성 목표</div>
+      </div>
+    </div>
+    <div class="re100-detail-grid">
+      <div class="re100-detail-cell">
+        <div class="rdc-lbl">재생에너지 사용량</div>
+        <div class="rdc-val t">248.4 MWh</div>
+      </div>
+      <div class="re100-detail-cell">
+        <div class="rdc-lbl">전체 에너지 사용량</div>
+        <div class="rdc-val c">316.7 MWh</div>
+      </div>
+      <div class="re100-detail-cell">
+        <div class="rdc-lbl">탄소 저감 (누적)</div>
+        <div class="rdc-val g">4,820 tCO₂</div>
+      </div>
+      <div class="re100-detail-cell">
+        <div class="rdc-lbl">REC 보유량</div>
+        <div class="rdc-val y">3,240 개</div>
+      </div>
+    </div>
+    <div class="energy-source-list">
+      <div class="es-title">▸ 재생에너지 공급원별 현황</div>
+      <div class="es-item">
+        <div class="es-header">
+          <div class="es-name">☀️ 태양광 발전</div>
+          <div class="es-val c">24.7 MWh · 45%</div>
+        </div>
+        <div class="es-bar-track"><div class="es-bar-fill c" style="width:45%;"></div></div>
+      </div>
+      <div class="es-item">
+        <div class="es-header">
+          <div class="es-name">💨 풍력 발전</div>
+          <div class="es-val t">18.2 MWh · 33%</div>
+        </div>
+        <div class="es-bar-track"><div class="es-bar-fill t" style="width:33%;"></div></div>
+      </div>
+      <div class="es-item">
+        <div class="es-header">
+          <div class="es-name">🌊 수력 발전</div>
+          <div class="es-val g">8.4 MWh · 15%</div>
+        </div>
+        <div class="es-bar-track"><div class="es-bar-fill g" style="width:15%;"></div></div>
+      </div>
+      <div class="es-item">
+        <div class="es-header">
+          <div class="es-name">🔋 배터리 ESS</div>
+          <div class="es-val y">3.9 MWh · 7%</div>
+        </div>
+        <div class="es-bar-track"><div class="es-bar-fill y" style="width:7%;"></div></div>
+      </div>
+      <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+        <div class="es-title">▸ 월별 RE100 추이 (%)</div>
+        <svg viewBox="0 0 270 60" style="width:100%;height:60px;">
+          <line x1="0" y1="15" x2="270" y2="15" stroke="var(--border)" stroke-width="0.5"/>
+          <line x1="0" y1="30" x2="270" y2="30" stroke="var(--border)" stroke-width="0.5"/>
+          <line x1="0" y1="45" x2="270" y2="45" stroke="var(--border)" stroke-width="0.5"/>
+          <polyline fill="none" stroke="var(--teal2)" stroke-width="1.5"
+            points="0,52 22,48 44,44 66,40 88,37 110,33 132,30 154,27 176,24 198,22 220,19 242,18 270,17"/>
+          <circle cx="270" cy="17" r="3" fill="var(--teal2)"/>
+          <text x="0" y="58" font-size="7" fill="var(--muted)">1월</text>
+          <text x="118" y="58" font-size="7" fill="var(--muted)">6월</text>
+          <text x="242" y="58" font-size="7" fill="var(--muted)">12월</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 중: 수질 + 차트 -->
+  <div class="center-panel">
+    <div class="sensor-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">수질 센서 데이터</div>
+        <div class="ph-right">
+          <span class="badge g">정상 20</span>
+          <span class="badge y">주의 4</span>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="tab active">전체 센서 (24)</div>
+        <div class="tab">수원지 A</div>
+        <div class="tab">수원지 B</div>
+        <div class="tab">방류구</div>
+      </div>
+      <div class="scroll-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:60px;">센서 ID</th>
+              <th style="width:80px;">위치</th>
+              <th style="width:60px;">pH</th>
+              <th style="width:70px;">DO (mg/L)</th>
+              <th style="width:70px;">탁도 (NTU)</th>
+              <th style="width:80px;">온도 (°C)</th>
+              <th style="width:80px;">BOD (mg/L)</th>
+              <th style="width:80px;">COD (mg/L)</th>
+              <th style="width:60px;">등급</th>
+              <th style="width:55px;">상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="good-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-A01</td>
+              <td style="font-size:10px;">수원지 A 상류</td>
+              <td style="font-family:'Courier New',monospace;color:var(--teal2);">7.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--cyan);">8.4</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">0.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">14.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">3.5</td>
+              <td><span class="badge g">1등급</span></td>
+              <td><span class="badge g">정상</span></td>
+            </tr>
+            <tr class="good-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-A02</td>
+              <td style="font-size:10px;">수원지 A 중류</td>
+              <td style="font-family:'Courier New',monospace;color:var(--teal2);">7.0</td>
+              <td style="font-family:'Courier New',monospace;color:var(--cyan);">8.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">14.5</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.4</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">3.8</td>
+              <td><span class="badge g">1등급</span></td>
+              <td><span class="badge g">정상</span></td>
+            </tr>
+            <tr class="warn-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-A03</td>
+              <td style="font-size:10px;">수원지 A 하류</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">6.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">5.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">8.4</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">16.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">3.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">7.2</td>
+              <td><span class="badge y">2등급</span></td>
+              <td><span class="badge y">주의</span></td>
+            </tr>
+            <tr class="good-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-B01</td>
+              <td style="font-size:10px;">수원지 B 상류</td>
+              <td style="font-family:'Courier New',monospace;color:var(--teal2);">7.4</td>
+              <td style="font-family:'Courier New',monospace;color:var(--cyan);">8.7</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">0.6</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">13.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">0.9</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">2.8</td>
+              <td><span class="badge g">1등급</span></td>
+              <td><span class="badge g">정상</span></td>
+            </tr>
+            <tr class="good-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-B02</td>
+              <td style="font-size:10px;">수원지 B 중류</td>
+              <td style="font-family:'Courier New',monospace;color:var(--teal2);">7.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--cyan);">8.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">0.9</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">14.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">3.2</td>
+              <td><span class="badge g">1등급</span></td>
+              <td><span class="badge g">정상</span></td>
+            </tr>
+            <tr class="warn-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-OUT1</td>
+              <td style="font-size:10px;">방류구 #1</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">6.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">6.2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">6.5</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">15.5</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">2.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--yellow);">6.8</td>
+              <td><span class="badge y">2등급</span></td>
+              <td><span class="badge y">주의</span></td>
+            </tr>
+            <tr class="good-row">
+              <td style="font-family:'Courier New',monospace;font-size:10px;color:var(--muted);">WQ-OUT2</td>
+              <td style="font-size:10px;">방류구 #2</td>
+              <td style="font-family:'Courier New',monospace;color:var(--teal2);">7.3</td>
+              <td style="font-family:'Courier New',monospace;color:var(--cyan);">7.9</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--white);">14.8</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">1.6</td>
+              <td style="font-family:'Courier New',monospace;color:var(--green);">4.1</td>
+              <td><span class="badge g">1등급</span></td>
+              <td><span class="badge g">정상</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 차트 섹션 (2x2) -->
+    <div class="chart-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">실시간 환경 센서 차트</div>
+      </div>
+      <div class="chart-body">
+        <div class="mini-chart">
+          <div class="mc-title">▸ pH 변화 추이 (수원지 A)</div>
+          <div class="mc-val c">7.2 <span style="font-size:12px;color:var(--muted);">pH</span></div>
+          <div class="mc-sparkline">
+            <svg viewBox="0 0 240 50" preserveAspectRatio="none">
+              <polyline fill="none" stroke="var(--cyan)" stroke-width="1.5"
+                points="0,25 20,22 40,28 60,20 80,18 100,22 120,25 140,20 160,18 180,22 200,20 220,18 240,22"/>
+              <line x1="0" y1="15" x2="240" y2="15" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+              <line x1="0" y1="35" x2="240" y2="35" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+          </div>
+          <div class="mc-footer">기준범위 6.5~8.5 · 정상</div>
+        </div>
+        <div class="mini-chart">
+          <div class="mc-title">▸ DO 용존산소 (수원지 A)</div>
+          <div class="mc-val t">8.4 <span style="font-size:12px;color:var(--muted);">mg/L</span></div>
+          <div class="mc-sparkline">
+            <svg viewBox="0 0 240 50" preserveAspectRatio="none">
+              <polyline fill="none" stroke="var(--teal2)" stroke-width="1.5"
+                points="0,20 20,18 40,15 60,18 80,20 100,16 120,14 140,18 160,15 180,13 200,16 220,14 240,15"/>
+              <line x1="0" y1="30" x2="240" y2="30" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+          </div>
+          <div class="mc-footer">기준 5mg/L 이상 · 정상</div>
+        </div>
+        <div class="mini-chart">
+          <div class="mc-title">▸ 탁도 (수원지 B)</div>
+          <div class="mc-val g">0.6 <span style="font-size:12px;color:var(--muted);">NTU</span></div>
+          <div class="mc-sparkline">
+            <svg viewBox="0 0 240 50" preserveAspectRatio="none">
+              <polyline fill="none" stroke="var(--green)" stroke-width="1.5"
+                points="0,40 20,38 40,35 60,38 80,40 100,36 120,34 140,38 160,35 180,32 200,35 220,33 240,34"/>
+              <line x1="0" y1="20" x2="240" y2="20" stroke="var(--border)" stroke-width="0.5" stroke-dasharray="3,3"/>
+            </svg>
+          </div>
+          <div class="mc-footer">기준 1NTU 이하 · 정상</div>
+        </div>
+        <div class="mini-chart">
+          <div class="mc-title">▸ 태양광 발전량 추이 (MWh)</div>
+          <div class="mc-val y">24.7 <span style="font-size:12px;color:var(--muted);">MWh</span></div>
+          <div class="mc-sparkline">
+            <svg viewBox="0 0 240 50" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="yFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--yellow)" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="var(--yellow)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <polyline fill="url(#yFill)" stroke="none"
+                points="0,50 0,45 30,40 60,28 90,18 120,12 150,10 180,14 200,22 220,32 240,38 240,50"/>
+              <polyline fill="none" stroke="var(--yellow)" stroke-width="1.5"
+                points="0,45 30,40 60,28 90,18 120,12 150,10 180,14 200,22 220,32 240,38"/>
+            </svg>
+          </div>
+          <div class="mc-footer">최대 발전 12:00~15:00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 우: 대기질 -->
+  <div class="right-panel">
+    <div class="air-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">대기질 분석</div>
+        <div class="ph-right"><span class="badge g">AQI 42 · 좋음</span></div>
+      </div>
+      <div class="air-grid">
+        <div class="air-card">
+          <div class="ac-label">PM2.5 초미세먼지</div>
+          <div class="ac-val g">8 <span style="font-size:12px;color:var(--muted);">μg/m³</span></div>
+          <div class="ac-status g">● 좋음 (기준 15 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill g" style="width:27%;"></div></div>
+        </div>
+        <div class="air-card">
+          <div class="ac-label">PM10 미세먼지</div>
+          <div class="ac-val t">22 <span style="font-size:12px;color:var(--muted);">μg/m³</span></div>
+          <div class="ac-status t">● 좋음 (기준 30 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill t" style="width:37%;"></div></div>
+        </div>
+        <div class="air-card">
+          <div class="ac-label">NO₂ 이산화질소</div>
+          <div class="ac-val c">0.028 <span style="font-size:10px;color:var(--muted);">ppm</span></div>
+          <div class="ac-status t">● 좋음 (기준 0.06 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill c" style="width:47%;"></div></div>
+        </div>
+        <div class="air-card">
+          <div class="ac-label">O₃ 오존</div>
+          <div class="ac-val y">0.048 <span style="font-size:10px;color:var(--muted);">ppm</span></div>
+          <div class="ac-status y">● 보통 (기준 0.06 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill y" style="width:80%;"></div></div>
+        </div>
+        <div class="air-card">
+          <div class="ac-label">CO 일산화탄소</div>
+          <div class="ac-val g">0.4 <span style="font-size:10px;color:var(--muted);">ppm</span></div>
+          <div class="ac-status g">● 좋음 (기준 9 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill g" style="width:4%;"></div></div>
+        </div>
+        <div class="air-card">
+          <div class="ac-label">SO₂ 이산화황</div>
+          <div class="ac-val g">0.003 <span style="font-size:10px;color:var(--muted);">ppm</span></div>
+          <div class="ac-status g">● 좋음 (기준 0.02 이하)</div>
+          <div class="ac-bar-track"><div class="ac-bar-fill g" style="width:15%;"></div></div>
+        </div>
+      </div>
+      <div class="air-summary">
+        <div class="as-title">▸ 환경 종합 현황</div>
+        <div class="as-row">
+          <div class="as-lbl">대기질 종합 AQI</div>
+          <div class="as-val g">42 · 좋음</div>
+        </div>
+        <div class="as-row">
+          <div class="as-lbl">CO₂ 농도 (실내)</div>
+          <div class="as-val t">420 ppm · 정상</div>
+        </div>
+        <div class="as-row">
+          <div class="as-lbl">소음 수준</div>
+          <div class="as-val t">42 dB · 쾌적</div>
+        </div>
+        <div class="as-row">
+          <div class="as-lbl">UV 지수</div>
+          <div class="as-val y">3 · 보통</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 이벤트 -->
+    <div class="event-section">
+      <div class="ph">
+        <div class="ph-dot c"></div>
+        <div class="ph-title">환경 이벤트 로그</div>
+        <div class="ph-right"><span class="badge c">금일 12건</span></div>
+      </div>
+      <div class="ev-list">
+        <div class="ev-row ev-head">
+          <div class="ev-cell lbl">#</div>
+          <div class="ev-cell lbl">시간</div>
+          <div class="ev-cell lbl">내용</div>
+          <div class="ev-cell lbl">상태</div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade y">주의</div></div>
+          <div class="ev-cell mono">17:42:18</div>
+          <div class="ev-cell">[WQ-A03] 수원지 A 하류 pH 6.2 — 기준 하한 접근 (6.5)</div>
+          <div class="ev-cell"><span class="ev-badge y">모니터링</span></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade y">주의</div></div>
+          <div class="ev-cell mono">16:55:30</div>
+          <div class="ev-cell">[WQ-OUT1] 방류구 #1 탁도 6.5NTU — 기준치 접근 (10NTU)</div>
+          <div class="ev-cell"><span class="ev-badge y">모니터링</span></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade t">정상</div></div>
+          <div class="ev-cell mono">15:20:05</div>
+          <div class="ev-cell">[태양광] 금일 최대 발전량 갱신 — 24.7MWh (전일비 +8.3%)</div>
+          <div class="ev-cell"><span class="ev-badge g">정상</span></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade t">정상</div></div>
+          <div class="ev-cell mono">12:00:00</div>
+          <div class="ev-cell">[RE100] 금일 목표치 78% 달성 — 연간 목표 진도 양호</div>
+          <div class="ev-cell"><span class="ev-badge g">달성</span></div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-cell"><div class="ev-grade no">NO</div></div>
+          <div class="ev-cell mono">09:15:22</div>
+          <div class="ev-cell">[대기질] 오전 AQI 측정 완료 — 42 (좋음) 정상 범위</div>
+          <div class="ev-cell"><span class="ev-badge g">정상</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-item"><div class="sb-dot g"></div><span class="sb-text">시스템 정상</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot c"></div><span class="sb-text">수질 센서 24개 정상</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot y"></div><span class="sb-text">수원지 A 하류 pH 주의</span></div>
+  <div class="sb-div"></div>
+  <div class="sb-item"><div class="sb-dot g"></div><span class="sb-text">RE100 78.4% 달성</span></div>
+  <div class="sb-ticker-wrap">
+    <div class="sb-ticker">
+      🌿 RE100 달성률 78.4% — 목표 대비 양호 &nbsp;|&nbsp;
+      ☀️ 금일 태양광 발전 24.7MWh 최대 갱신 &nbsp;|&nbsp;
+      ⚠ [17:42] 수원지 A 하류 pH 6.2 주의 — 모니터링 중 &nbsp;|&nbsp;
+      💧 전체 수질 등급 1등급 유지 · 20개소 정상
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function pad(n){return String(n).padStart(2,'0');}
+  function tick(){
+    var now=new Date();
+    var t=pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+    var d=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+    var days=['일','월','화','수','목','금','토'];
+    var e=document.getElementById('gnbClock');if(e)e.textContent=t;
+    var f=document.getElementById('gnbDate');if(f)f.textContent=d+' ('+days[now.getDay()]+')';
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+</body>
+</html>

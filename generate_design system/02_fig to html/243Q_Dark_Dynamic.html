@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>243Q - Dark Dynamic</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0b1929;
+            --surface: #1a2940;
+            --surface-light: #24364d;
+            --cyan: #00d4ff;
+            --cyan-light: #00ffff;
+            --blue: #4370ff;
+            --green: #44cc16;
+            --orange: #ff9900;
+            --red: #ff4444;
+            --text: #e0e7ff;
+            --text-dim: #a0aec0;
+            --border: #2d3d5c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            height: 60px;
+        }
+
+        .header-left {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .tab {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            background: var(--surface-light);
+            color: var(--text-dim);
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--green);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .timestamp {
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--surface-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ========== MAIN CONTAINER ========== */
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 16px;
+            padding: 16px;
+            height: calc(100vh - 76px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .section {
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 20px;
+        }
+
+        /* ========== LEFT SIDEBAR ========== */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .category-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-label {
+            color: var(--text-dim);
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: var(--cyan);
+            font-size: 16px;
+        }
+
+        .pie-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .line-chart-container {
+            height: 80px;
+            margin: 12px 0;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .summary-stat {
+            text-align: center;
+            font-size: 11px;
+        }
+
+        .summary-stat-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        /* ========== CENTER AREA ========== */
+        .center-area {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .center-top {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .map-item {
+            background: linear-gradient(135deg, var(--surface-light) 0%, var(--bg) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-item.highlight {
+            border-color: var(--cyan);
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, transparent 100%);
+        }
+
+        .map-iso {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 8px;
+            background: var(--green);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation: spin 3s linear infinite;
+        }
+
+        .map-iso.blue {
+            background: var(--blue);
+        }
+
+        .map-iso.orange {
+            background: var(--orange);
+        }
+
+        .map-label {
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 8px;
+        }
+
+        .center-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .table-section {
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 16px;
+        }
+
+        .table-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table th {
+            padding: 8px 4px;
+            text-align: left;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .table td {
+            padding: 8px 4px;
+            color: var(--text);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .table td:last-child {
+            text-align: right;
+        }
+
+        .value-green {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .value-blue {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        /* ========== RIGHT SIDEBAR ========== */
+        .right-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .chart-container {
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            height: 220px;
+        }
+
+        .chart-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--cyan);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .bar-chart {
+            position: relative;
+            height: 160px;
+        }
+
+        .top-list {
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 16px;
+        }
+
+        .top-list-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .top-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 12px;
+        }
+
+        .top-item:last-child {
+            border-bottom: none;
+        }
+
+        .top-item-bar {
+            flex: 1;
+            height: 20px;
+            background: linear-gradient(90deg, var(--green) 0%, var(--green) 80%, transparent 100%);
+            border-radius: 3px;
+            margin: 0 8px;
+            position: relative;
+        }
+
+        .top-item-value {
+            color: var(--green);
+            font-weight: 700;
+            min-width: 40px;
+            text-align: right;
+        }
+
+        /* ========== BOTTOM SECTION ========== */
+        .bottom-section {
+            grid-column: 1 / -1;
+            background: var(--surface);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            max-height: 250px;
+            overflow: hidden;
+        }
+
+        .bottom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .bottom-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 10px;
+            background: var(--surface-light);
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chip.active {
+            background: var(--red);
+            color: #fff;
+            border-color: var(--red);
+        }
+
+        .event-table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: collapse;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+
+        .event-table thead {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .event-table th {
+            padding: 8px 4px;
+            text-align: left;
+            color: var(--text-dim);
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .event-table td {
+            padding: 8px 4px;
+            color: var(--text);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 10px;
+        }
+
+        .badge-warning {
+            background: rgba(255, 153, 0, 0.2);
+            color: var(--orange);
+        }
+
+        .badge-major {
+            background: rgba(255, 68, 68, 0.2);
+            color: var(--red);
+        }
+
+        .badge-normal {
+            background: rgba(68, 204, 22, 0.2);
+            color: var(--green);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes spin {
+            from {
+                transform: rotateZ(0deg);
+            }
+            to {
+                transform: rotateZ(360deg);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+            }
+        }
+
+        .section {
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .stat-value {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .top-item {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1600px) {
+            .main-container {
+                grid-template-columns: 250px 1fr 280px;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar, .right-sidebar {
+                max-height: 300px;
+            }
+
+            .center-area {
+                order: 2;
+            }
+
+            .section {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">⬢ RENOBIT</div>
+            <div class="tabs">
+                <button class="tab active">자원현황</button>
+                <button class="tab">인사관리</button>
+                <button class="tab">성과분석</button>
+                <button class="tab">데이터운영</button>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="timestamp" id="timestamp">241018 09:00:00</div>
+            <div class="header-icon">⚙</div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="main-container">
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar section">
+            <div>
+                <div class="category-title">거래 현황</div>
+                <div class="stat-row">
+                    <span class="stat-label">금액 누적</span>
+                    <span class="stat-value" data-target="7927921">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">합계 누적</span>
+                    <span class="stat-value" data-target="10636190">0</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #c8ff00;"></div>
+                        <span>카드승인</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #4370ff;"></div>
+                        <span>조회</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #ff9900;"></div>
+                        <span>이체</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: #ff4444;"></div>
+                        <span>카드신청</span>
+                    </div>
+                </div>
+                <div class="pie-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <div>
+                <div class="category-title">부서 ARS 현황</div>
+                <div class="line-chart-container">
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div>부서</div>
+                    <div class="summary-stat-value">6,294,043</div>
+                </div>
+                <div class="summary-stat">
+                    <div>기간</div>
+                    <div class="summary-stat-value">26,200</div>
+                </div>
+                <div class="summary-stat">
+                    <div>비율</div>
+                    <div class="summary-stat-value">98.0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTER AREA -->
+        <div class="center-area">
+            <!-- Map Section -->
+            <div class="section">
+                <div class="center-top">
+                    <div class="map-item">
+                        <div class="category-title">문단 도입</div>
+                    </div>
+                    <div class="map-item highlight">
+                        <div class="map-iso blue"></div>
+                        <div class="map-label">MCA</div>
+                    </div>
+                    <div class="map-item">
+                        <div class="category-title">인프라운영</div>
+                    </div>
+                    <div class="map-item highlight">
+                        <div class="map-iso orange"></div>
+                        <div class="map-label">EAI</div>
+                    </div>
+                    <div class="map-item">
+                        <div class="category-title">기획 자문</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="section center-table">
+                <div class="table-section">
+                    <div class="table-title">우집 현황</div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>분류</th>
+                                <th>인정</th>
+                                <th>인정률(%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>추동도</td>
+                                <td class="value-green">8,946</td>
+                                <td class="value-blue">91,425</td>
+                            </tr>
+                            <tr>
+                                <td>정지결과</td>
+                                <td class="value-green">99</td>
+                                <td class="value-blue">359</td>
+                            </tr>
+                            <tr>
+                                <td>금융 SVC</td>
+                                <td class="value-green">17</td>
+                                <td class="value-blue">44</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-section">
+                    <div class="table-title">우집 현황</div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>분류</th>
+                                <th>인정</th>
+                                <th>인정률(%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>추동도</td>
+                                <td class="value-green">8,946</td>
+                                <td class="value-blue">91,425</td>
+                            </tr>
+                            <tr>
+                                <td>정지결과</td>
+                                <td class="value-green">99</td>
+                                <td class="value-blue">359</td>
+                            </tr>
+                            <tr>
+                                <td>금융 SVC</td>
+                                <td class="value-green">17</td>
+                                <td class="value-blue">44</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="right-sidebar">
+            <div class="chart-container">
+                <div class="chart-title">자원 현황</div>
+                <div class="bar-chart">
+                    <canvas id="barChart1"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="bar-chart" style="height: 160px;">
+                    <canvas id="barChart2"></canvas>
+                </div>
+            </div>
+
+            <div class="top-list">
+                <div class="top-list-title">서비스 TOP5명단</div>
+                <div class="top-item">
+                    <span>1</span>
+                    <div class="top-item-bar" style="width: 90%;"></div>
+                    <span class="top-item-value">2362</span>
+                </div>
+                <div class="top-item">
+                    <span>2</span>
+                    <div class="top-item-bar" style="width: 70%;"></div>
+                    <span class="top-item-value">1620</span>
+                </div>
+                <div class="top-item">
+                    <span>3</span>
+                    <div class="top-item-bar" style="width: 65%;"></div>
+                    <span class="top-item-value">1588</span>
+                </div>
+                <div class="top-item">
+                    <span>4</span>
+                    <div class="top-item-bar" style="width: 55%;"></div>
+                    <span class="top-item-value">826</span>
+                </div>
+                <div class="top-item">
+                    <span>5</span>
+                    <div class="top-item-bar" style="width: 30%;"></div>
+                    <span class="top-item-value">583</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM SECTION -->
+        <div class="bottom-section">
+            <div class="bottom-header">
+                <div class="bottom-title">이벤트현황</div>
+                <div class="filter-chips">
+                    <div class="chip active">ALL</div>
+                    <div class="chip">CR</div>
+                    <div class="chip">DA</div>
+                    <div class="chip">M</div>
+                    <div class="chip">MS</div>
+                    <div class="chip">MQ</div>
+                </div>
+            </div>
+            <table class="event-table">
+                <thead>
+                    <tr>
+                        <th>상태</th>
+                        <th>기간분석결과</th>
+                        <th>분류</th>
+                        <th>경고기한</th>
+                        <th>호스트</th>
+                        <th>SVR</th>
+                        <th>전환명령</th>
+                        <th>Windows</th>
+                        <th>발생일시</th>
+                        <th>상태</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-warning">Warning</span></td>
+                        <td>기간분석결과 94502</td>
+                        <td>host01</td>
+                        <td>SVR</td>
+                        <td>ConvMd</td>
+                        <td>Windows</td>
+                        <td>2024-10-21 15:00:00</td>
+                        <td colspan="3">LOCK_WAIT_SESSION 발생 중입니다</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-major">Major</span></td>
+                        <td>기간분석결과 84502</td>
+                        <td>host03</td>
+                        <td>SVR</td>
+                        <td>ConvMd</td>
+                        <td>Windows</td>
+                        <td>2024-10-21 15:00:00</td>
+                        <td colspan="3">ACTIVE_SESSION 입력 중 중단</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-normal">Normal</span></td>
+                        <td>기간분석결과 74502</td>
+                        <td>host05</td>
+                        <td>AP</td>
+                        <td>ConvMd</td>
+                        <td>Windows</td>
+                        <td>2024-10-21 15:00:00</td>
+                        <td colspan="3">Memory 84.07% 사용중</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Update timestamp
+        function updateTimestamp() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('timestamp').textContent = `${year}${month}${day} ${hours}:${minutes}:${seconds}`;
+        }
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+
+        // Number counter animation
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-target'));
+            const duration = 2000;
+            const start = performance.now();
+
+            function animate(currentTime) {
+                const elapsed = currentTime - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const current = Math.floor(target * progress);
+                element.textContent = current.toLocaleString();
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        document.querySelectorAll('[data-target]').forEach(el => {
+            animateCounter(el);
+        });
+
+        // Pie Chart
+        const pieCtx = document.getElementById('pieChart').getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['카드승인', '조회', '이체', '카드신청'],
+                datasets: [{
+                    data: [30, 25, 25, 20],
+                    backgroundColor: [
+                        '#c8ff00',
+                        '#4370ff',
+                        '#ff9900',
+                        '#ff4444'
+                    ],
+                    borderColor: '#1a2940',
+                    borderWidth: 2,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        padding: 8,
+                        titleFont: { size: 11 },
+                        bodyFont: { size: 10 }
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: false,
+                    duration: 1500
+                }
+            }
+        });
+
+        // Line Chart
+        const lineCtx = document.getElementById('lineChart').getContext('2d');
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                datasets: [{
+                    label: 'ARS',
+                    data: [1200, 1900, 1200, 2200, 1800, 1400],
+                    borderColor: '#00d4ff',
+                    backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#00d4ff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                        padding: 8
+                    }
+                },
+                scales: {
+                    x: {
+                        display: false
+                    },
+                    y: {
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Bar Chart 1
+        const barCtx1 = document.getElementById('barChart1').getContext('2d');
+        new Chart(barCtx1, {
+            type: 'bar',
+            data: {
+                labels: ['7927921', '7320915'],
+                datasets: [{
+                    label: '자원 현황',
+                    data: [7927921, 7320915],
+                    backgroundColor: [
+                        'rgba(68, 204, 22, 0.8)',
+                        'rgba(68, 204, 22, 0.5)'
+                    ],
+                    borderColor: '#44cc16',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Bar Chart 2
+        const barCtx2 = document.getElementById('barChart2').getContext('2d');
+        new Chart(barCtx2, {
+            type: 'bar',
+            data: {
+                labels: ['7927921', '7320915'],
+                datasets: [{
+                    label: '자원',
+                    data: [7927921, 7320915],
+                    backgroundColor: [
+                        'rgba(255, 153, 0, 0.8)',
+                        'rgba(255, 153, 0, 0.5)'
+                    ],
+                    borderColor: '#ff9900',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        display: false
+                    }
+                }
+            }
+        });
+
+        // Filter chips
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEMB UI Library — AI-Powered Component Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary: #4370ff;
+  --purple:  #7c3aed;
+  --cyan:    #06b6d4;
+  --mint:    #44cc16;
+  --orange:  #ff9900;
+  --pink:    #f43f5e;
+  --text1:   #0f172a;
+  --text2:   #475569;
+  --text3:   #94a3b8;
+  --border:  #e2e8f0;
+}
+
+body {
+  font-family: 'Noto Sans KR', -apple-system, sans-serif;
+  background: #fff;
+  color: var(--text1);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════
+   BILINGUAL VISIBILITY
+══════════════════════════════════ */
+.t-ko, .t-en { display: inline; }
+[data-lang="ko"] .t-en { display: none; }
+[data-lang="en"] .t-ko { display: none; }
+/* block-level overrides */
+[data-lang="ko"] .t-en-block { display: none; }
+[data-lang="en"] .t-ko-block { display: none; }
+.t-ko-block, .t-en-block { display: block; }
+
+/* ══════════════════════════════════
+   BACKGROUND — 6 BLOBS, RICHER MOTION
+══════════════════════════════════ */
+.bg-canvas {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: #ffffff;
+}
+.blob {
+  position: absolute; border-radius: 50%;
+  will-change: transform, border-radius;
+}
+
+/* B1 — 좌상단: 블루/퍼플, 크고 느리게 */
+.b1 {
+  width: 1000px; height: 1000px;
+  background: radial-gradient(circle at 40% 40%, rgba(100,150,255,0.55), rgba(160,100,250,0.35));
+  filter: blur(160px); opacity: 0.22;
+  top: -420px; left: -300px;
+  animation: bm1 10s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+/* B2 — 우중단: 시안/민트 */
+.b2 {
+  width: 720px; height: 720px;
+  background: radial-gradient(circle at 50% 50%, rgba(80,210,240,0.55), rgba(120,240,140,0.35));
+  filter: blur(140px); opacity: 0.2;
+  top: 32%; right: -280px;
+  animation: bm2 8s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+/* B3 — 하좌: 라벤더/소프트핑크 */
+.b3 {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle at 50% 40%, rgba(200,180,255,0.6), rgba(250,190,210,0.4));
+  filter: blur(150px); opacity: 0.2;
+  bottom: -240px; left: 12%;
+  animation: bm3 9s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+/* B4 — 우상단: 퍼플/시안, 빠르게 */
+.b4 {
+  width: 520px; height: 520px;
+  background: radial-gradient(circle at 50% 50%, rgba(170,130,250,0.55), rgba(90,220,245,0.4));
+  filter: blur(130px); opacity: 0.18;
+  top: 2%; left: 54%;
+  animation: bm4 7s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+/* B5 — 좌하단: 민트/블루 */
+.b5 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle at 50% 50%, rgba(130,240,170,0.5), rgba(140,190,255,0.4));
+  filter: blur(120px); opacity: 0.18;
+  bottom: 4%; left: 2%;
+  animation: bm5 11s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+/* B6 — 중앙 하단: 골드/오렌지 소프트 */
+.b6 {
+  width: 480px; height: 480px;
+  background: radial-gradient(circle at 50% 50%, rgba(255,210,100,0.35), rgba(255,160,90,0.2));
+  filter: blur(160px); opacity: 0.15;
+  bottom: 20%; right: 18%;
+  animation: bm6 12s cubic-bezier(0.45,0,0.55,1) infinite;
+}
+
+@keyframes bm1 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  20%  { transform: translate(80px,-60px)  scale(1.1);  border-radius:55% 45% 48% 52%; }
+  45%  { transform: translate(40px,80px)   scale(0.94); border-radius:46% 54% 52% 48%; }
+  70%  { transform: translate(-70px,30px)  scale(1.07); border-radius:52% 48% 44% 56%; }
+  85%  { transform: translate(20px,-40px)  scale(0.97); border-radius:50% 50% 55% 45%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+@keyframes bm2 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  25%  { transform: translate(-80px,55px)  scale(1.09); border-radius:44% 56% 50% 50%; }
+  55%  { transform: translate(-40px,-90px) scale(0.92); border-radius:56% 44% 46% 54%; }
+  80%  { transform: translate(70px,-30px)  scale(1.06); border-radius:50% 50% 52% 48%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+@keyframes bm3 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  30%  { transform: translate(-60px,-70px) scale(1.12); border-radius:52% 48% 44% 56%; }
+  60%  { transform: translate(90px,-40px)  scale(0.9);  border-radius:46% 54% 56% 44%; }
+  85%  { transform: translate(30px,60px)   scale(1.04); border-radius:54% 46% 50% 50%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+@keyframes bm4 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  35%  { transform: translate(-90px,65px)  scale(1.1);  border-radius:58% 42% 48% 52%; }
+  65%  { transform: translate(55px,90px)   scale(0.93); border-radius:44% 56% 54% 46%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+@keyframes bm5 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  40%  { transform: translate(65px,-55px)  scale(1.13); border-radius:52% 48% 44% 56%; }
+  75%  { transform: translate(-40px,50px)  scale(0.9);  border-radius:46% 54% 58% 42%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+@keyframes bm6 {
+  0%   { transform: translate(0,0)         scale(1);    border-radius:50%; }
+  30%  { transform: translate(-50px,-40px) scale(1.08); border-radius:54% 46% 48% 52%; }
+  65%  { transform: translate(60px,70px)   scale(0.93); border-radius:48% 52% 56% 44%; }
+  100% { transform: translate(0,0)         scale(1);    border-radius:50%; }
+}
+
+/* ══════════════════════════════════
+   NAV
+══════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 44px; height: 62px;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(226,232,240,0.8);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 14px;
+  text-decoration: none;
+}
+.nav-logo img { height: 21px; display: block; }
+.nav-divider { width: 1px; height: 18px; background: var(--border); }
+.nav-tagline {
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  letter-spacing: 0.1px; white-space: nowrap;
+}
+.nav-right { display: flex; align-items: center; gap: 8px; }
+.nav-links { display: flex; gap: 4px; list-style: none; }
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  text-decoration: none; padding: 7px 16px;
+  border-radius: 9px; transition: all 0.2s;
+}
+.nav-links a:hover, .nav-links a.active {
+  background: rgba(67,112,255,0.08); color: var(--primary);
+}
+
+/* ══ LANGUAGE TOGGLE ══ */
+.lang-toggle {
+  display: flex; align-items: center;
+  background: rgba(241,245,249,0.9);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px;
+  margin-left: 12px;
+  gap: 1px;
+}
+.lang-btn {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
+  padding: 4px 12px; border-radius: 15px;
+  border: none; background: transparent;
+  color: var(--text3); cursor: pointer;
+  transition: all 0.2s; font-family: inherit;
+}
+.lang-btn.active {
+  background: white;
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+.lang-btn:hover:not(.active) { color: var(--text2); }
+
+/* ══════════════════════════════════
+   MAIN
+══════════════════════════════════ */
+main {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+  min-height: 100vh;
+  padding: 108px 20px 70px;
+  text-align: center;
+}
+
+/* ══ HERO ══ */
+.hero-title {
+  font-size: clamp(34px, 4.8vw, 62px);
+  font-weight: 800; line-height: 1.18;
+  letter-spacing: -1.8px;
+  margin-bottom: 18px;
+  animation: fadeUp 0.6s 0.05s ease both;
+}
+.gradient-text {
+  background: linear-gradient(135deg, var(--purple) 0%, var(--primary) 45%, var(--cyan) 90%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-sub {
+  font-size: 16px; color: var(--text2);
+  max-width: 500px; line-height: 1.75;
+  margin-bottom: 44px;
+  animation: fadeUp 0.6s 0.15s ease both;
+}
+
+/* ══ STATS ══ */
+.stats {
+  display: flex; gap: 56px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s 0.22s ease both;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-size: 34px; font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.stat-label {
+  font-size: 12px; color: var(--text3); font-weight: 500;
+  margin-top: 5px; letter-spacing: 0.3px;
+}
+
+/* ══════════════════════════════════
+   SEARCH SECTION — with local blob glow
+══════════════════════════════════ */
+.search-section {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  width: 100%;
+  /* Extra padding so glow has room */
+  padding: 32px 0 0;
+}
+
+/* 배경 glow — blue+green+purple 3색 오로라, 빠르게 pulse */
+.search-aura {
+  position: absolute;
+  width: 920px; height: 480px;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(ellipse 55% 60% at 38% 50%,
+      rgba(67,112,255,0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 55% at 65% 48%,
+      rgba(68,204,22,0.18) 0%, transparent 58%),
+    radial-gradient(ellipse 45% 50% at 50% 55%,
+      rgba(124,58,237,0.13) 0%, transparent 65%);
+  filter: blur(44px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: auraPulse 1.8s ease-in-out infinite alternate;
+}
+
+/* 검색창 바로 뒤 집중 glow — green 계열 추가 */
+.search-wrap {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 700px;
+  margin-bottom: 20px;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.search-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -20px -36px;
+  background:
+    radial-gradient(ellipse 50% 100% at 30% 50%,
+      rgba(67,112,255,0.26) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 100% at 72% 50%,
+      rgba(68,204,22,0.2) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 50% 50%,
+      rgba(6,182,212,0.12) 0%, transparent 70%);
+  filter: blur(22px);
+  border-radius: 40px;
+  z-index: -1;
+  animation: searchRing 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes auraPulse {
+  from { transform: translate(-50%,-50%) scale(0.96); opacity: 0.65; }
+  to   { transform: translate(-50%,-50%) scale(1.1);  opacity: 1; }
+}
+@keyframes searchRing {
+  from { opacity: 0.6; transform: scale(0.98) skewX(-0.5deg); }
+  to   { opacity: 1;   transform: scale(1.05) skewX(0.5deg); }
+}
+
+.search-bar {
+  display: flex; align-items: center;
+  background: white;
+  border: 2px solid transparent; border-radius: 22px;
+  box-shadow:
+    0 6px 30px rgba(67,112,255,0.15),
+    0 2px 6px rgba(0,0,0,0.05),
+    0 0 0 1px rgba(67,112,255,0.08);
+  transition: all 0.3s; overflow: hidden;
+}
+.search-bar:focus-within {
+  border-color: var(--primary);
+  box-shadow:
+    0 8px 44px rgba(67,112,255,0.28),
+    0 0 0 4px rgba(67,112,255,0.1);
+}
+.search-left {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 0 0 20px; flex-shrink: 0;
+}
+.ai-badge {
+  font-size: 11px; font-weight: 700;
+  background: linear-gradient(135deg, var(--purple), var(--primary));
+  color: white; padding: 3px 9px; border-radius: 7px; white-space: nowrap;
+}
+.search-bar input {
+  flex: 1; height: 64px; padding: 0 16px;
+  font-size: 15px; font-family: 'Noto Sans KR', sans-serif;
+  color: var(--text1); background: transparent; border: none; outline: none; min-width: 0;
+}
+.search-bar input::placeholder { color: #b0bec5; }
+.btn-search {
+  height: 50px; margin: 7px; padding: 0 24px;
+  font-size: 14px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif;
+  color: white;
+  background: linear-gradient(135deg, var(--primary), var(--purple));
+  border: none; border-radius: 15px; cursor: pointer;
+  transition: all 0.2s; white-space: nowrap; flex-shrink: 0;
+}
+.btn-search:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(67,112,255,0.45); }
+
+/* ══ CHIPS ══ */
+.chips-label {
+  position: relative; z-index: 1;
+  font-size: 12px; color: var(--text3);
+  margin-bottom: 12px;
+  animation: fadeUp 0.6s 0.38s ease both;
+}
+.chips {
+  position: relative; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+  max-width: 680px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.6s 0.43s ease both;
+}
+.chip {
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  background: rgba(255,255,255,0.92);
+  border: 1px solid var(--border);
+  padding: 7px 15px; border-radius: 22px;
+  cursor: pointer; transition: all 0.2s;
+  text-decoration: none;
+  display: flex; align-items: center; gap: 6px;
+  backdrop-filter: blur(10px);
+}
+.chip:hover {
+  border-color: var(--primary); color: var(--primary);
+  background: rgba(67,112,255,0.05);
+  transform: translateY(-2px); box-shadow: 0 4px 12px rgba(67,112,255,0.12);
+}
+.cdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* ══ PATH CARDS ══ */
+.path-cards {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 14px; max-width: 860px; width: 100%;
+  animation: fadeUp 0.6s 0.5s ease both;
+}
+.path-card {
+  background: rgba(255,255,255,0.92);
+  border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 20px 22px;
+  text-align: left; cursor: pointer;
+  transition: all 0.28s; text-decoration: none; color: inherit;
+  backdrop-filter: blur(14px);
+  position: relative; overflow: hidden;
+}
+.path-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; opacity: 0; transition: opacity 0.3s;
+  border-radius: 0 0 18px 18px;
+}
+.path-card.template::after { background: linear-gradient(90deg, var(--cyan), var(--mint)); }
+.path-card.browse::after   { background: linear-gradient(90deg, var(--primary), var(--cyan)); }
+.path-card.generate::after { background: linear-gradient(90deg, var(--purple), var(--primary)); }
+.path-card:hover { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(0,0,0,0.1); border-color: rgba(67,112,255,0.25); }
+.path-card:hover::after { opacity: 1; }
+.path-head { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+.path-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.template .path-icon { background: linear-gradient(135deg, rgba(6,182,212,0.1), rgba(68,204,22,0.1)); }
+.browse   .path-icon { background: linear-gradient(135deg, rgba(67,112,255,0.1), rgba(6,182,212,0.1)); }
+.generate .path-icon { background: linear-gradient(135deg, rgba(124,58,237,0.1), rgba(67,112,255,0.1)); }
+.path-head h3 { font-size: 15px; font-weight: 700; flex: 1; }
+.path-arrow { font-size: 17px; color: var(--text3); flex-shrink: 0; transition: all 0.2s; }
+.path-card:hover .path-arrow { color: var(--primary); transform: translate(3px,-3px); }
+.path-card p { font-size: 12.5px; color: var(--text2); line-height: 1.6; padding-left: 52px; }
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+  <div class="blob b5"></div>
+  <div class="blob b6"></div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="wemb%20identity/wemb_ci.svg" alt="WEMB">
+    <div class="nav-divider"></div>
+    <span class="nav-tagline"><span class="t-ko">AI 기반 디지털 트윈 UI 라이브러리</span><span class="t-en">AI-Powered Digital Twin UI Library</span></span>
+  </a>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">
+        <span class="t-ko">홈</span><span class="t-en">Home</span>
+      </a></li>
+      <li><a href="browse.html?type=template">
+        <span class="t-ko">템플릿 탐색</span><span class="t-en">Templates</span>
+      </a></li>
+      <li><a href="browse.html">
+        <span class="t-ko">컴포넌트 탐색</span><span class="t-en">Components</span>
+      </a></li>
+      <li><a href="generator.html">
+        <span class="t-ko">AI 생성기</span><span class="t-en">AI Generator</span>
+      </a></li>
+    </ul>
+    <!-- 언어 토글 -->
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnKo" onclick="setLang('ko')">KO</button>
+      <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main>
+
+  <!-- HERO -->
+  <h1 class="hero-title">
+    <span class="t-ko"><span class="gradient-text">AI</span> 컴포넌트 허브</span>
+    <span class="t-en"><span class="gradient-text">AI-Powered</span> Component Hub</span>
+  </h1>
+
+  <p class="hero-sub">
+    <span class="t-ko">WEMB의 디지털 트윈 UI 자산을 탐색하고 재활용하거나,<br>AI에게 원하는 화면을 말하면 즉시 설계해드립니다.</span>
+    <span class="t-en">Explore and reuse WEMB's Digital Twin UI assets,<br>or describe what you need and AI designs it instantly.</span>
+  </p>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="c1">0</div>
+      <div class="stat-label"><span class="t-ko">컴포넌트</span><span class="t-en">Components</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="c2">0</div>
+      <div class="stat-label"><span class="t-ko">솔루션</span><span class="t-en">Solutions</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="c3">0</div>
+      <div class="stat-label"><span class="t-ko">2D / 3D 리소스</span><span class="t-en">2D / 3D Assets</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="c4">0</div>
+      <div class="stat-label"><span class="t-ko">레퍼런스 화면</span><span class="t-en">Reference Screens</span></div>
+    </div>
+  </div>
+
+  <!-- SEARCH SECTION with glow -->
+  <div class="search-section">
+    <div class="search-aura"></div>
+
+    <div class="search-wrap">
+      <div class="search-bar">
+        <div class="search-left">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="9" cy="9" r="5.5" stroke="#94a3b8" stroke-width="1.8"/>
+            <path d="M13 13L16.5 16.5" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="ai-badge">✦ AI</span>
+        </div>
+        <input type="text" id="searchInput" autocomplete="off"
+          placeholder="예: 데이터센터 에너지 모니터링 대시보드를 만들어줘">
+        <button class="btn-search" onclick="handleSearch()">
+          <span class="t-ko">생성하기 →</span>
+          <span class="t-en">Generate →</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="chips-label">
+      <span class="t-ko">추천 프롬프트</span>
+      <span class="t-en">Suggested Prompts</span>
+    </p>
+    <div class="chips">
+      <a class="chip" href="generator.html?q=datacenter">
+        <span class="cdot" style="background:#4370ff"></span>
+        <span class="t-ko">데이터센터 대시보드</span>
+        <span class="t-en">Data Center Dashboard</span>
+      </a>
+      <a class="chip" href="generator.html?q=energy">
+        <span class="cdot" style="background:#44cc16"></span>
+        <span class="t-ko">eCOBIT 에너지</span>
+        <span class="t-en">Energy Monitoring Panel</span>
+      </a>
+      <a class="chip" href="generator.html?q=3d-server">
+        <span class="cdot" style="background:#7c3aed"></span>
+        <span class="t-ko">3D 서버랙 뷰</span>
+        <span class="t-en">3D Server Rack View</span>
+      </a>
+      <a class="chip" href="generator.html?q=safety">
+        <span class="cdot" style="background:#f43f5e"></span>
+        <span class="t-ko">재난재해 솔루션</span>
+        <span class="t-en">Disaster Alert System</span>
+      </a>
+      <a class="chip" href="generator.html?q=security">
+        <span class="cdot" style="background:#ff9900"></span>
+        <span class="t-ko">IT 인프라 관제</span>
+        <span class="t-en">Physical Security Monitor</span>
+      </a>
+      <a class="chip" href="generator.html?q=hvac">
+        <span class="cdot" style="background:#06b6d4"></span>
+        <span class="t-ko">HVAC 공조 현황</span>
+        <span class="t-en">HVAC Status Monitor</span>
+      </a>
+      <a class="chip" href="generator.html?q=hvac">
+        <span class="cdot" style="background:#06b6d4"></span>
+        <span class="t-ko">mROBIT</span>
+        <span class="t-en">mROBIT</span>
+      </a>
+    </div>
+  </div><!-- /search-section -->
+
+  <!-- PATH CARDS -->
+  <div class="path-cards">
+    <a href="browse.html?type=template" class="path-card template">
+      <div class="path-head">
+        <div class="path-icon">🖼️</div>
+        <h3><span class="t-ko">템플릿 탐색</span><span class="t-en">Template Explorer</span></h3>
+        <span class="path-arrow">↗</span>
+      </div>
+      <p>
+        <span class="t-ko">솔루션별 레퍼런스 화면을 확인하고 영감을 얻으세요</span>
+        <span class="t-en">Browse reference screens by solution and get inspired</span>
+      </p>
+    </a>
+    <a href="browse.html" class="path-card browse">
+      <div class="path-head">
+        <div class="path-icon">🔍</div>
+        <h3><span class="t-ko">컴포넌트 탐색</span><span class="t-en">Component Browser</span></h3>
+        <span class="path-arrow">↗</span>
+      </div>
+      <p>
+        <span class="t-ko">솔루션 · 유형 · 2D/3D 필터로 원하는 리소스를 빠르게 찾기</span>
+        <span class="t-en">Find resources quickly with solution, type, and 2D/3D filters</span>
+      </p>
+    </a>
+    <a href="generator.html" class="path-card generate">
+      <div class="path-head">
+        <div class="path-icon">✦</div>
+        <h3><span class="t-ko">AI 화면 생성기</span><span class="t-en">AI Screen Generator</span></h3>
+        <span class="path-arrow">↗</span>
+      </div>
+      <p>
+        <span class="t-ko">자연어로 설명하면 AI가 레이아웃과 컴포넌트를 자동 설계</span>
+        <span class="t-en">Describe in natural language and AI auto-designs your layout</span>
+      </p>
+    </a>
+  </div>
+
+</main>
+
+<script>
+// ── LANGUAGE ──
+var placeholdersKo = [
+  '예: 데이터센터 에너지 모니터링 대시보드를 만들어줘',
+  '예: 재난 알림 팝업과 현황 패널이 필요해',
+  '예: 3D 서버랙이 있는 IDC 관제 화면',
+  '예: 금융 IT 인프라 실시간 모니터링 레이아웃',
+  '예: 전력 설비 실시간 상태 대시보드',
+  '예: IBSilon HVAC 공조 모니터링 UI 설계해줘',
+];
+var placeholdersEn = [
+  'e.g. Data center energy monitoring dashboard',
+  'e.g. Disaster alert popup with status panel',
+  'e.g. IDC control room with 3D server rack',
+  'e.g. Real-time financial IT infrastructure layout',
+  'e.g. Power equipment live status dashboard',
+  'e.g. IBSilon HVAC monitoring UI design',
+];
+
+var currentLang = localStorage.getItem('wemb-lang') || 'ko';
+var pi = 0;
+var inputEl = document.getElementById('searchInput');
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.setAttribute('lang', lang === 'ko' ? 'ko' : 'en');
+  localStorage.setItem('wemb-lang', lang);
+  document.getElementById('btnKo').classList.toggle('active', lang === 'ko');
+  document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+  // Update placeholder immediately
+  var plist = lang === 'ko' ? placeholdersKo : placeholdersEn;
+  inputEl.placeholder = plist[pi % plist.length];
+}
+
+// Placeholder cycle — language-aware
+setInterval(function() {
+  pi = (pi + 1) % placeholdersKo.length;
+  var plist = currentLang === 'ko' ? placeholdersKo : placeholdersEn;
+  inputEl.placeholder = plist[pi];
+}, 3500);
+
+// Apply saved lang on load
+setLang(currentLang);
+
+// ── SEARCH ──
+function handleSearch() {
+  var val = inputEl.value.trim();
+  window.location.href = val
+    ? 'generator.html?q=' + encodeURIComponent(val)
+    : 'generator.html';
+}
+inputEl.addEventListener('keydown', function(e) { if (e.key === 'Enter') handleSearch(); });
+
+// ── COUNT-UP ──
+function countUp(el, target, suffix) {
+  var current = 0, step = target / 55;
+  var t = setInterval(function() {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current).toLocaleString() + suffix;
+    if (current >= target) clearInterval(t);
+  }, 22);
+}
+setTimeout(function() {
+  countUp(document.getElementById('c1'), 1200, '+');
+  countUp(document.getElementById('c2'), 12, '');
+  countUp(document.getElementById('c3'), 1033, '+');
+  countUp(document.getElementById('c4'), 156, '+');
+}, 700);
+</script>
+</body>
+</html>

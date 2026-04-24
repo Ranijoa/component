@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컴포넌트 상세 — WEMB UI Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #4370ff; --purple: #7c3aed; --cyan: #06b6d4; --mint: #44cc16; --orange: #ff9900;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border: #e2e8f0; --bg: #f8fafc;
+}
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text-primary); }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display:flex; align-items:center; gap:9px; font-weight:800; font-size:16px; text-decoration:none; color:var(--text-primary); }
+.nav-logo .badge { font-size:10px; font-weight:700; background:linear-gradient(135deg,var(--purple),var(--primary)); color:white; padding:2px 8px; border-radius:20px; }
+.nav-links { display:flex; gap:4px; list-style:none; }
+.nav-links a { font-size:14px; font-weight:500; color:var(--text-secondary); text-decoration:none; padding:6px 14px; border-radius:8px; transition:all 0.2s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(67,112,255,0.08); color:var(--primary); }
+.nav-right { display:flex; gap:8px; align-items:center; }
+.btn-outline { font-size:13px; font-weight:600; font-family:'Noto Sans KR',sans-serif; color:var(--text-secondary); background:white; border:1.5px solid var(--border); padding:7px 14px; border-radius:9px; cursor:pointer; transition:all 0.2s; text-decoration:none; }
+.btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+.btn-primary { font-size:13px; font-weight:700; font-family:'Noto Sans KR',sans-serif; color:white; background:linear-gradient(135deg,var(--primary),var(--purple)); border:none; padding:7px 16px; border-radius:9px; cursor:pointer; transition:all 0.2s; text-decoration:none; }
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(67,112,255,0.4); }
+
+/* PAGE */
+.page { padding: 80px 32px 60px; max-width: 1200px; margin: 0 auto; }
+
+/* BREADCRUMB */
+.breadcrumb { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted); margin-bottom:24px; }
+.breadcrumb a { color:var(--text-muted); text-decoration:none; transition:color 0.2s; }
+.breadcrumb a:hover { color:var(--primary); }
+.breadcrumb .sep { opacity:0.5; }
+
+/* MAIN GRID */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 28px;
+  align-items: start;
+}
+
+/* PREVIEW PANEL */
+.preview-panel {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  overflow: hidden;
+}
+.preview-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.preview-header .tabs { display:flex; gap:2px; }
+.tab-btn {
+  font-size:13px; font-weight:600; font-family:'Noto Sans KR',sans-serif;
+  padding:6px 14px; border-radius:8px; border:none; cursor:pointer; background:transparent;
+  color:var(--text-muted); transition:all 0.15s;
+}
+.tab-btn.active { background:rgba(67,112,255,0.08); color:var(--primary); }
+.preview-zoom {
+  font-size:12px; color:var(--text-muted); display:flex; align-items:center; gap:8px;
+}
+.zoom-btn {
+  width:28px; height:28px; border:1.5px solid var(--border); border-radius:7px;
+  background:white; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+  transition:all 0.15s;
+}
+.zoom-btn:hover { border-color:var(--primary); color:var(--primary); }
+
+.preview-area {
+  height: 480px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 64px;
+  position: relative;
+  overflow: hidden;
+}
+.preview-area.tab-active { display:flex; }
+.preview-area.tab-hidden { display:none; }
+
+.component-badge {
+  position:absolute; top:16px; left:16px;
+  display:flex; gap:6px;
+}
+.badge-dim {
+  font-size:11px; font-weight:700; padding:3px 10px; border-radius:7px; color:white;
+}
+.badge-type {
+  font-size:11px; font-weight:700; padding:3px 10px; border-radius:7px;
+  background:rgba(255,255,255,0.9); color:var(--text-secondary);
+  border:1px solid rgba(255,255,255,0.6);
+}
+
+/* INFO PANEL */
+.info-panel {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 22px;
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.info-name { font-size: 22px; font-weight: 800; line-height: 1.3; }
+.info-meta { display:flex; flex-direction:column; gap:12px; }
+.meta-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
+.meta-row:last-child { border-bottom:none; }
+.meta-key { font-size:13px; color:var(--text-muted); font-weight:500; }
+.meta-val { font-size:13px; font-weight:600; color:var(--text-primary); display:flex; align-items:center; gap:6px; }
+.sol-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; font-weight:700; padding:3px 10px; border-radius:8px;
+}
+.dim-2d { background:rgba(67,112,255,0.1); color:var(--primary); }
+.dim-3d { background:rgba(124,58,237,0.1); color:var(--purple); }
+.type-tmpl { background:rgba(6,182,212,0.1); color:var(--cyan); }
+.type-comp { background:rgba(71,85,105,0.08); color:var(--text-secondary); }
+
+/* TAGS */
+.tags-wrap { display:flex; flex-wrap:wrap; gap:6px; }
+.tag {
+  font-size:12px; font-weight:600; padding:4px 10px; border-radius:8px;
+  background:var(--bg); color:var(--text-secondary); border:1px solid var(--border);
+  cursor:pointer; transition:all 0.15s;
+}
+.tag:hover { border-color:var(--primary); color:var(--primary); background:rgba(67,112,255,0.05); }
+
+/* ACTIONS */
+.action-btns { display:flex; flex-direction:column; gap:10px; }
+.btn-download {
+  width:100%; padding:14px; font-size:15px; font-weight:700; font-family:'Noto Sans KR',sans-serif;
+  color:white; background:linear-gradient(135deg,var(--primary),var(--purple));
+  border:none; border-radius:14px; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-download:hover { transform:translateY(-2px); box-shadow:0 6px 24px rgba(67,112,255,0.4); }
+.btn-ai-gen {
+  width:100%; padding:12px; font-size:14px; font-weight:700; font-family:'Noto Sans KR',sans-serif;
+  color:var(--purple); background:rgba(124,58,237,0.07);
+  border:1.5px solid rgba(124,58,237,0.2); border-radius:14px; cursor:pointer; transition:all 0.2s;
+  display:flex; align-items:center; justify-content:center; gap:7px; text-decoration:none;
+}
+.btn-ai-gen:hover { background:rgba(124,58,237,0.12); border-color:var(--purple); transform:translateY(-1px); }
+
+/* RELATED */
+.related-section { margin-top: 36px; }
+.section-title { font-size:18px; font-weight:800; margin-bottom:18px; }
+.related-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; }
+.rel-card {
+  background:white; border:1.5px solid var(--border); border-radius:16px;
+  overflow:hidden; cursor:pointer; transition:all 0.22s; text-decoration:none; color:inherit;
+}
+.rel-card:hover { transform:translateY(-3px); box-shadow:0 8px 28px rgba(0,0,0,0.09); border-color:rgba(67,112,255,0.22); }
+.rel-preview { height:110px; display:flex; align-items:center; justify-content:center; font-size:28px; }
+.rel-body { padding:10px 14px 12px; }
+.rel-name { font-size:13px; font-weight:700; margin-bottom:4px; line-height:1.35; }
+.rel-meta { font-size:11px; color:var(--text-muted); }
+
+/* VERSION NOTE */
+.version-note {
+  background:linear-gradient(135deg,rgba(67,112,255,0.05),rgba(124,58,237,0.05));
+  border:1px solid rgba(67,112,255,0.15);
+  border-radius:12px; padding:12px 16px;
+  font-size:12px; color:var(--text-secondary); line-height:1.6;
+}
+.version-note strong { color:var(--primary); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="8" fill="url(#lg3)"/><path d="M6 14L10.5 9L14 12.5L17.5 7L22 14" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="14" r="2" fill="#44cc16"/><defs><linearGradient id="lg3" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#4370ff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs></svg>
+    WEMB UI Library <span class="badge">2.0</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">홈</a></li>
+    <li><a href="browse.html">컴포넌트 탐색</a></li>
+    <li><a href="generator.html">AI 생성기</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="browse.html" id="btn-back" class="btn-outline">← 목록으로</a>
+    <a href="generator.html" class="btn-primary">✦ AI 생성기</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="breadcrumb">
+    <a href="index.html">홈</a>
+    <span class="sep">›</span>
+    <a href="browse.html" id="bc-browse-link">컴포넌트 탐색</a>
+    <span class="sep">›</span>
+    <span id="bc-name">데이터센터 메인 대시보드</span>
+  </div>
+
+  <div class="detail-grid">
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-header">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('preview',this)">미리보기</button>
+          <button class="tab-btn" onclick="switchTab('spec',this)">스펙</button>
+          <button class="tab-btn" onclick="switchTab('relation',this)">연관 컴포넌트</button>
+        </div>
+        <div class="preview-zoom">
+          <button class="zoom-btn">−</button>
+          <span>100%</span>
+          <button class="zoom-btn">+</button>
+        </div>
+      </div>
+
+      <!-- PREVIEW TAB -->
+      <div id="tab-preview" class="preview-area" style="background:linear-gradient(135deg,#e8f0fe,#c7d7ff)">
+        <div class="component-badge">
+          <span class="badge-dim" id="bdim" style="background:#4370ff">2D</span>
+          <span class="badge-type" id="btype">대시보드 템플릿</span>
+        </div>
+        <span style="font-size:72px" id="preview-emoji">🖥️</span>
+      </div>
+
+      <!-- SPEC TAB -->
+      <div id="tab-spec" class="tab-hidden preview-area" style="background:white; padding:32px; display:none; flex-direction:column; align-items:flex-start; overflow-y:auto;">
+        <div style="width:100%; font-size:14px; color:var(--text-secondary); line-height:1.8;">
+          <div style="font-size:16px; font-weight:700; color:var(--text-primary); margin-bottom:16px;">📋 컴포넌트 스펙</div>
+          <table style="width:100%; border-collapse:collapse;">
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:10px 0; font-weight:600; color:var(--text-muted); width:120px;">파일 형식</td>
+              <td style="padding:10px 8px;">.zip (Figma, SVG, PNG)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:10px 0; font-weight:600; color:var(--text-muted);">해상도</td>
+              <td style="padding:10px 8px;">1920 × 1080 (FHD)</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:10px 0; font-weight:600; color:var(--text-muted);">컬러 모드</td>
+              <td style="padding:10px 8px;">다크 / 라이트 모두 포함</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border)">
+              <td style="padding:10px 0; font-weight:600; color:var(--text-muted);">포함 컴포넌트</td>
+              <td style="padding:10px 8px;">GNB, KPI 패널, 라인차트 × 3, 알림 목록, 맵 뷰</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0; font-weight:600; color:var(--text-muted);">업데이트</td>
+              <td style="padding:10px 8px;">2025.03.14</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- RELATION TAB -->
+      <div id="tab-relation" class="tab-hidden preview-area" style="background:#f8fafc; padding:24px; display:none; flex-direction:column; align-items:flex-start; overflow-y:auto; gap:12px;">
+        <div style="font-size:15px; font-weight:700; color:var(--text-primary); width:100%;">🔗 이 컴포넌트와 함께 쓰는 것들</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%;">
+          <a href="detail.html?id=9" style="background:white; border:1.5px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:inherit; transition:all 0.2s; display:block;" onmouseover="this.style.borderColor='#4370ff'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-size:22px; margin-bottom:8px;">📈</div>
+            <div style="font-size:13px; font-weight:700;">실시간 라인 차트</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">2D · 공통</div>
+          </a>
+          <a href="detail.html?id=10" style="background:white; border:1.5px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:inherit; transition:all 0.2s; display:block;" onmouseover="this.style.borderColor='#4370ff'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-size:22px; margin-bottom:8px;">📊</div>
+            <div style="font-size:13px; font-weight:700;">KPI 상태 패널</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">2D · 공통</div>
+          </a>
+          <a href="detail.html?id=7" style="background:white; border:1.5px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:inherit; transition:all 0.2s; display:block;" onmouseover="this.style.borderColor='#4370ff'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-size:22px; margin-bottom:8px;">🔲</div>
+            <div style="font-size:13px; font-weight:700;">GNB 다크 테마</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">2D · 공통</div>
+          </a>
+          <a href="detail.html?id=12" style="background:white; border:1.5px solid var(--border); border-radius:12px; padding:14px; text-decoration:none; color:inherit; transition:all 0.2s; display:block;" onmouseover="this.style.borderColor='#4370ff'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="font-size:22px; margin-bottom:8px;">🔌</div>
+            <div style="font-size:13px; font-weight:700;">전력 흐름 다이어그램</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">2D · IBSILON</div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="info-panel">
+      <h1 class="info-name" id="info-name">데이터센터 메인 대시보드</h1>
+
+      <div class="info-meta">
+        <div class="meta-row">
+          <span class="meta-key">솔루션</span>
+          <span class="meta-val"><span class="sol-badge" id="sol-badge" style="background:rgba(67,112,255,0.1); color:#4370ff"><span style="width:7px;height:7px;border-radius:50%;background:#4370ff;display:inline-block;"></span>IBSILON</span></span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">유형</span>
+          <span class="meta-val">
+            <span class="sol-badge dim-2d" id="dim-badge">2D</span>
+            <span class="sol-badge type-tmpl" id="type-badge">템플릿</span>
+          </span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">카테고리</span>
+          <span class="meta-val" id="cat-val">대시보드 · 패널</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-key">업데이트</span>
+          <span class="meta-val">2025.03.14</span>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:10px; letter-spacing:0.5px; text-transform:uppercase;">태그</div>
+        <div class="tags-wrap" id="tags-wrap">
+          <span class="tag">DCIM</span>
+          <span class="tag">에너지</span>
+          <span class="tag">실시간</span>
+          <span class="tag">대시보드</span>
+          <span class="tag">IDC</span>
+        </div>
+      </div>
+
+      <div class="version-note">
+        <strong>✦ AI 학습 포함</strong> 이 컴포넌트는 AI 생성기에서 참조합니다.<br>
+        "데이터센터" 또는 "IBSILON" 관련 프롬프트 입력 시 자동 추천됩니다.
+      </div>
+
+      <div class="action-btns">
+        <button class="btn-download" onclick="alert('다운로드 기능은 데모에서 제공됩니다.')">
+          ⬇ 다운로드
+        </button>
+        <a href="generator.html?component=datacenter" class="btn-ai-gen">
+          ✦ 이 스타일로 AI 화면 생성
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED -->
+  <div class="related-section">
+    <div class="section-title">연관 컴포넌트</div>
+    <div class="related-grid" id="related-grid"></div>
+  </div>
+</div>
+
+<script>
+// Component data (subset, same as browse.html)
+var comps = {
+  1: { name:'데이터센터 메인 대시보드', sol:'IBSILON', solColor:'#4370ff', dim:'2D', type:'template', cat:'대시보드 · 패널', emoji:'🖥️', bg:'linear-gradient(135deg,#e8f0fe,#c7d7ff)', tags:['DCIM','에너지','실시간','대시보드','IDC'], related:[7,9,10,12] },
+  2: { name:'에너지 모니터링 대시보드', sol:'eCOBIT', solColor:'#44cc16', dim:'2D', type:'template', cat:'차트 · 대시보드', emoji:'⚡', bg:'linear-gradient(135deg,#e8fce8,#c2f0a0)', tags:['FEMS','태양광','전력','에너지'], related:[9,10,11,18] },
+  3: { name:'환경 관제 레퍼런스', sol:'REBIT', solColor:'#06b6d4', dim:'2D', type:'template', cat:'패널 · 맵', emoji:'🌿', bg:'linear-gradient(135deg,#e0f7fa,#a5f3fc)', tags:['RE100','수질','대기','환경'], related:[13,14,27,10] },
+  4: { name:'재난 안전 현황 화면', sol:'SABIT', solColor:'#f43f5e', dim:'2D', type:'template', cat:'패널 · 알림', emoji:'🚨', bg:'linear-gradient(135deg,#ffe8e8,#ffc5c5)', tags:['SOP','알림','대응','재난'], related:[10,11,23,18] },
+  5: { name:'물류 현황 대시보드', sol:'LOBIT', solColor:'#ff9900', dim:'2D', type:'template', cat:'대시보드 · 맵', emoji:'📦', bg:'linear-gradient(135deg,#fff3e0,#ffd9a0)', tags:['DMS','창고','배차','물류'], related:[11,28,9,10] },
+  7: { name:'GNB 다크 테마', sol:'공통', solColor:'#475569', dim:'2D', type:'component', cat:'네비게이션', emoji:'🔲', bg:'linear-gradient(135deg,#1e293b,#334155)', tags:['네비게이션','다크','헤더'], related:[8,10,9,11] },
+  9: { name:'실시간 라인 차트', sol:'공통', solColor:'#4370ff', dim:'2D', type:'component', cat:'차트', emoji:'📈', bg:'linear-gradient(135deg,#eff6ff,#dbeafe)', tags:['차트','라인','실시간','트렌드'], related:[10,12,11,18] },
+  10: { name:'KPI 상태 패널', sol:'공통', solColor:'#06b6d4', dim:'2D', type:'component', cat:'패널', emoji:'📊', bg:'linear-gradient(135deg,#e0f2fe,#bae6fd)', tags:['KPI','상태','패널','카드'], related:[9,11,7,18] },
+  19: { name:'서버랙 3D 어셈블리', sol:'IBSILON', solColor:'#4370ff', dim:'3D', type:'component', cat:'IT 장비', emoji:'🖥️', bg:'linear-gradient(135deg,#dbeafe,#93c5fd)', tags:['서버','랙','3D','IDC'], related:[20,21,24,25] },
+  20: { name:'데이터센터 건물 모델', sol:'IBSILON', solColor:'#4370ff', dim:'3D', type:'component', cat:'부지 · 건물', emoji:'🏭', bg:'linear-gradient(135deg,#eff6ff,#bfdbfe)', tags:['건물','IDC','3D','디지털트윈'], related:[19,21,24,25] },
+};
+
+var relData = [
+  { id:7, emoji:'🔲', bg:'linear-gradient(135deg,#1e293b,#334155)', name:'GNB 다크 테마', sol:'공통' },
+  { id:9, emoji:'📈', bg:'linear-gradient(135deg,#eff6ff,#dbeafe)', name:'실시간 라인 차트', sol:'공통' },
+  { id:10, emoji:'📊', bg:'linear-gradient(135deg,#e0f2fe,#bae6fd)', name:'KPI 상태 패널', sol:'공통' },
+  { id:12, emoji:'🔌', bg:'linear-gradient(135deg,#ffe4e6,#fecaca)', name:'전력 흐름 다이어그램', sol:'IBSILON' },
+  { id:19, emoji:'🖥️', bg:'linear-gradient(135deg,#dbeafe,#93c5fd)', name:'서버랙 3D', sol:'IBSILON' },
+  { id:11, emoji:'📋', bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)', name:'이벤트 브라우저', sol:'공통' },
+];
+
+// Load from URL param
+var params = new URLSearchParams(window.location.search);
+var id = parseInt(params.get('id') || '1');
+var comp = comps[id] || comps[1];
+
+// Handle breadcrumb & back button based on type=template
+var typeParam = params.get('type');
+if (typeParam === 'template') {
+  document.getElementById('bc-browse-link').href = 'browse.html?type=template';
+  document.getElementById('bc-browse-link').textContent = '템플릿 탐색';
+  document.getElementById('btn-back').href = 'browse.html?type=template';
+}
+
+// 3D 이미지 컴포넌트 파라미터 처리 (browse.html에서 전달)
+var imgParam = params.get('img');
+if(imgParam) {
+  var rawCat = params.get('icat') || '3D 오브젝트';
+  var catLabel = {
+    power:'전력 장비', cctv:'CCTV · 출입통제', equipment:'IT · 설비',
+    sensor:'센서류', symbol:'심볼 · 소방', site:'부지 · 건물'
+  }[rawCat] || rawCat;
+  comp = {
+    name: params.get('iname') || '3D 컴포넌트',
+    sol: params.get('isol') || '공통',
+    solColor: params.get('isc') || '#475569',
+    dim: params.get('idim') || '3D',
+    type: 'component',
+    cat: catLabel,
+    imgSrc: imgParam,
+    tags: [params.get('idim')||'3D', params.get('isol')||'공통', catLabel],
+    related: [],
+    bg: '#f0f2f5',
+    emoji: null
+  };
+}
+
+document.getElementById('bc-name').textContent = comp.name;
+document.getElementById('info-name').textContent = comp.name;
+document.getElementById('cat-val').textContent = comp.cat;
+
+// 미리보기 영역: 실이미지 or 이모지
+var previewArea = document.getElementById('tab-preview');
+if(comp.imgSrc) {
+  previewArea.style.background = '#f0f2f5';
+  var emojiEl = document.getElementById('preview-emoji');
+  emojiEl.style.display = 'none';
+  var imgEl = document.createElement('img');
+  imgEl.src = comp.imgSrc;
+  imgEl.alt = comp.name;
+  imgEl.style.cssText = 'max-width:72%;max-height:72%;object-fit:contain;display:block;';
+  previewArea.appendChild(imgEl);
+} else {
+  document.getElementById('preview-emoji').textContent = comp.emoji || '📦';
+  previewArea.style.background = comp.bg;
+}
+
+document.getElementById('bdim').textContent = comp.dim;
+document.getElementById('bdim').style.background = comp.dim === '3D' ? '#7c3aed' : '#4370ff';
+document.getElementById('btype').textContent = comp.type === 'template' ? '템플릿' : '컴포넌트';
+document.getElementById('dim-badge').textContent = comp.dim;
+document.getElementById('dim-badge').className = 'sol-badge ' + (comp.dim === '3D' ? 'dim-3d' : 'dim-2d');
+document.getElementById('type-badge').textContent = comp.type === 'template' ? '템플릿' : '컴포넌트';
+document.getElementById('tags-wrap').innerHTML = comp.tags.map(function(t){ return '<span class="tag">'+t+'</span>'; }).join('');
+document.getElementById('sol-badge').innerHTML = '<span style="width:7px;height:7px;border-radius:50%;background:'+comp.solColor+';display:inline-block;"></span> '+comp.sol;
+document.getElementById('sol-badge').style.background = comp.solColor + '18';
+document.getElementById('sol-badge').style.color = comp.solColor;
+
+// Related grid
+document.getElementById('related-grid').innerHTML = relData.slice(0,6).map(function(r) {
+  return '<a href="detail.html?id='+r.id+'" class="rel-card">'+
+    '<div class="rel-preview" style="background:'+r.bg+'"><span>'+r.emoji+'</span></div>'+
+    '<div class="rel-body"><div class="rel-name">'+r.name+'</div><div class="rel-meta">'+r.sol+'</div></div>'+
+  '</a>';
+}).join('');
+
+// Tab switching
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-preview').style.display = name === 'preview' ? 'flex' : 'none';
+  document.getElementById('tab-spec').style.display = name === 'spec' ? 'flex' : 'none';
+  document.getElementById('tab-relation').style.display = name === 'relation' ? 'flex' : 'none';
+}
+</script>
+</body>
+</html>

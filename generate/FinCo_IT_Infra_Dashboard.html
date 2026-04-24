@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>FinCo IT 인프라 통합 모니터링 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #050c1f;
+  --bg2:       #071430;
+  --bg3:       #0a1a3a;
+  --card:      rgba(10,24,58,0.85);
+  --card2:     rgba(6,20,50,0.9);
+  --border:    rgba(67,140,255,0.15);
+  --border2:   rgba(67,140,255,0.28);
+  --primary:   #4370ff;
+  --cyan:      #00cfff;
+  --mint:      #00e5a0;
+  --gold:      #f5c842;
+  --red:       #ff4560;
+  --orange:    #ff9900;
+  --purple:    #9b6cff;
+  --pink:      #ff5ecc;
+  --text1:     #d4e5ff;
+  --text2:     #7a9fcf;
+  --text3:     #3d5a80;
+  --mono:      'JetBrains Mono', monospace;
+}
+
+html, body {
+  width: 1920px; height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text1);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 12px;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 1100px 600px at 10% 50%, rgba(0,60,160,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 800px 500px at 90% 20%, rgba(0,150,255,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 50% 100%, rgba(100,0,200,0.06) 0%, transparent 70%);
+}
+
+/* ══ LAYOUT ══ */
+#app {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-rows: 50px 1fr 30px;
+  width: 1920px; height: 1080px;
+}
+
+/* ══ GNB ══ */
+.gnb {
+  display: flex; align-items: center;
+  padding: 0 24px;
+  background: rgba(4,10,28,0.96);
+  border-bottom: 1px solid rgba(67,140,255,0.22);
+  gap: 0;
+  backdrop-filter: blur(8px);
+}
+.gnb-logo {
+  display: flex; align-items: center; gap: 7px;
+  font-weight: 700; font-size: 15px; letter-spacing: -0.3px;
+  color: var(--text1); margin-right: 32px; white-space: nowrap;
+}
+.gnb-logo-icon {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, #4370ff, #00cfff);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #fff;
+}
+.gnb-nav { display: flex; align-items: center; flex: 1; gap: 2px; }
+.gnb-tab {
+  padding: 0 18px; height: 50px; display: flex; align-items: center;
+  font-size: 12.5px; font-weight: 500; color: var(--text2);
+  cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+.gnb-tab:hover { color: var(--text1); }
+.gnb-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+.gnb-right {
+  display: flex; align-items: center; gap: 20px;
+  font-size: 11.5px; color: var(--text2);
+}
+.gnb-status { display: flex; align-items: center; gap: 5px; }
+.gnb-dot { width: 6px; height: 6px; border-radius: 50%; }
+.gnb-time {
+  font-family: var(--mono); font-size: 19px; font-weight: 600;
+  color: #fff; letter-spacing: 0.5px;
+}
+.gnb-date { font-size: 11px; color: var(--text2); }
+.gnb-user {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border: 1px solid var(--border);
+  border-radius: 20px; font-size: 11.5px;
+  cursor: pointer;
+}
+.gnb-avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg,#4370ff,#00cfff);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: #fff;
+}
+
+/* ══ MAIN ══ */
+.main {
+  display: grid;
+  grid-template-columns: 312px 1fr 320px;
+  gap: 0;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* ══ PANELS ══ */
+.panel {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 8px;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+.center-panel {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 8px;
+  overflow: hidden;
+}
+
+/* ══ SECTION CARD ══ */
+.sec {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sec-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 10px 6px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.02);
+}
+.sec-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+}
+.sec-title {
+  font-size: 11.5px; font-weight: 600; color: var(--text1);
+  flex: 1;
+}
+.sec-meta { font-size: 10.5px; color: var(--text2); }
+.sec-body { padding: 8px 10px; }
+
+/* ══ KPI GRID ══ */
+.kpi-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 8px;
+}
+.kpi {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  position: relative; overflow: hidden;
+}
+.kpi::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%;
+}
+.kpi.cyan::before  { background: var(--cyan);   box-shadow: 2px 0 8px rgba(0,207,255,0.4); }
+.kpi.mint::before  { background: var(--mint);   box-shadow: 2px 0 8px rgba(0,229,160,0.4); }
+.kpi.gold::before  { background: var(--gold);   box-shadow: 2px 0 8px rgba(245,200,66,0.4); }
+.kpi.red::before   { background: var(--red);    box-shadow: 2px 0 8px rgba(255,69,96,0.4); }
+.kpi.blue::before  { background: var(--primary);box-shadow: 2px 0 8px rgba(67,112,255,0.4); }
+.kpi.purple::before{ background: var(--purple); box-shadow: 2px 0 8px rgba(155,108,255,0.4); }
+.kpi-label { font-size: 10px; color: var(--text2); margin-bottom: 3px; }
+.kpi-val {
+  font-family: var(--mono); font-size: 22px; font-weight: 600;
+  line-height: 1; color: #fff;
+}
+.kpi-val .unit { font-size: 11px; font-weight: 400; color: var(--text2); margin-left: 2px; }
+.kpi-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.kpi-trend {
+  font-size: 10px; display: inline-flex; align-items: center; gap: 2px;
+  margin-top: 3px;
+}
+.kpi-trend.up   { color: var(--mint); }
+.kpi-trend.down { color: var(--red); }
+
+/* ══ SERVICE TABLE ══ */
+.svc-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.svc-table th {
+  font-size: 10px; font-weight: 500; color: var(--text3);
+  padding: 3px 6px; text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.svc-table td { padding: 4px 6px; border-bottom: 1px solid rgba(67,140,255,0.07); }
+.svc-table tr:last-child td { border-bottom: none; }
+.svc-name { font-weight: 500; color: var(--text1); }
+.svc-val  { font-family: var(--mono); font-size: 11px; }
+.pill {
+  display: inline-block; padding: 1px 6px; border-radius: 10px;
+  font-size: 10px; font-weight: 600;
+}
+.pill.ok     { background: rgba(0,229,160,0.12); color: var(--mint); border: 1px solid rgba(0,229,160,0.3); }
+.pill.warn   { background: rgba(255,153,0,0.12); color: var(--orange); border: 1px solid rgba(255,153,0,0.3); }
+.pill.err    { background: rgba(255,69,96,0.12);  color: var(--red);    border: 1px solid rgba(255,69,96,0.3); }
+
+/* ══ EVENT LOG ══ */
+.evt-list { display: flex; flex-direction: column; gap: 5px; padding: 8px 10px; }
+.evt-item {
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 5px 7px; border-radius: 5px;
+  background: rgba(255,255,255,0.02);
+  border-left: 3px solid transparent;
+}
+.evt-item.ci  { border-color: var(--cyan); }
+.evt-item.ok  { border-color: var(--mint); }
+.evt-item.wa  { border-color: var(--orange); }
+.evt-item.er  { border-color: var(--red); animation: blink 1.4s ease-in-out infinite; }
+.evt-icon { font-size: 13px; line-height: 1; margin-top: 1px; }
+.evt-body { flex: 1; min-width: 0; }
+.evt-msg { font-size: 11px; color: var(--text1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evt-time { font-family: var(--mono); font-size: 9.5px; color: var(--text3); margin-top: 1px; }
+
+/* ══ TOPOLOGY ══ */
+.topo-wrap {
+  padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.topo-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.topo-label { font-size: 10px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+.topo-nodes { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+.topo-node {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 8px; border-radius: 5px;
+  border: 1px solid var(--border2);
+  background: rgba(67,112,255,0.08);
+  font-size: 10.5px; color: var(--text1); cursor: default;
+  transition: all 0.2s; white-space: nowrap;
+}
+.topo-node:hover { border-color: var(--cyan); background: rgba(0,207,255,0.08); }
+.topo-node .ni { font-size: 13px; }
+.topo-node .ns { font-size: 9.5px; color: var(--mint); font-family: var(--mono); }
+.topo-center {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.topo-hub {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 2px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,207,255,0.06);
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(0,207,255,0.2), inset 0 0 15px rgba(0,207,255,0.05);
+  animation: pulse-ring 2.5s ease-in-out infinite;
+}
+.topo-conn {
+  display: flex; align-items: center; gap: 4px;
+  flex: 0 0 auto;
+}
+.conn-line {
+  height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: flow 2s linear infinite;
+}
+.conn-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); opacity: 0.6; }
+
+/* ══ SVG CHARTS ══ */
+.chart-wrap { padding: 6px 10px; }
+.chart-label {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.chart-title { font-size: 10.5px; color: var(--text2); }
+.chart-val   { font-family: var(--mono); font-size: 13px; color: var(--cyan); font-weight: 600; }
+
+svg.sparkline { display: block; }
+svg.sparkline .line-main { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+svg.sparkline .line-prev { fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 3; }
+svg.sparkline .area-fill { opacity: 0.12; }
+
+/* ══ API HEALTH GRID ══ */
+.api-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+  padding: 8px 10px;
+}
+.api-cell {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 6px; padding: 6px 8px;
+}
+.api-cell.up   { border-color: rgba(0,229,160,0.25); }
+.api-cell.down { border-color: rgba(255,69,96,0.25); animation: blink 1.5s ease-in-out infinite; }
+.api-cell.warn { border-color: rgba(255,153,0,0.25); }
+.api-name { font-size: 10.5px; font-weight: 600; color: var(--text1); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.api-stat { display: flex; justify-content: space-between; align-items: center; }
+.api-resp { font-family: var(--mono); font-size: 11px; }
+.api-resp.up { color: var(--mint); }
+.api-resp.down { color: var(--red); }
+.api-resp.warn { color: var(--orange); }
+.api-tps { font-size: 10px; color: var(--text3); }
+
+/* ══ RESOURCE BARS ══ */
+.res-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 8px 10px;
+}
+.res-item { }
+.res-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.res-name { font-size: 10.5px; color: var(--text2); }
+.res-pct { font-family: var(--mono); font-size: 11px; }
+.res-bar { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.res-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+/* ══ CLOUD DONUT ══ */
+.donut-wrap { padding: 8px 10px; display: flex; align-items: center; gap: 14px; }
+.donut-legend { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.donut-item { display: flex; align-items: center; gap: 6px; }
+.donut-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.donut-label { font-size: 10.5px; color: var(--text2); flex: 1; }
+.donut-count { font-family: var(--mono); font-size: 11px; color: var(--text1); }
+.donut-pct { font-family: var(--mono); font-size: 10px; color: var(--text3); }
+
+/* ══ APPROVAL ══ */
+.apv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+.apv-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 10px;
+  text-align: center;
+}
+.apv-label { font-size: 9.5px; color: var(--text3); margin-bottom: 4px; }
+.apv-val {
+  font-family: var(--mono); font-size: 18px; font-weight: 600;
+  color: var(--text1); line-height: 1;
+}
+.apv-val.gold   { color: var(--gold); }
+.apv-val.cyan   { color: var(--cyan); }
+.apv-val.mint   { color: var(--mint); }
+.apv-val.orange { color: var(--orange); }
+.apv-sub { font-size: 9px; color: var(--text3); margin-top: 2px; }
+
+/* ══ CICD ══ */
+.cicd-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; padding: 8px; }
+.cicd-item { text-align: center; }
+.cicd-num { font-family: var(--mono); font-size: 20px; font-weight: 700; line-height: 1; }
+.cicd-label { font-size: 9.5px; color: var(--text3); margin-top: 3px; }
+
+/* ══ SECURITY ══ */
+.sec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+.sec-item { display: flex; align-items: center; gap: 7px; }
+.sec-ico { font-size: 16px; }
+.sec-body2 { }
+.sec-name2 { font-size: 10.5px; color: var(--text2); }
+.sec-count { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+
+/* ══ STATUS BAR ══ */
+.statusbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+  background: rgba(3,8,22,0.96);
+  border-top: 1px solid var(--border);
+  font-size: 10.5px; color: var(--text3);
+}
+.sb-item { display: flex; align-items: center; gap: 5px; }
+.sb-dot { width: 5px; height: 5px; border-radius: 50%; }
+.sb-spacer { flex: 1; }
+.sb-val { font-family: var(--mono); color: var(--text2); }
+
+/* ══ ANIMATIONS ══ */
+@keyframes blink {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+@keyframes pulse-ring {
+  0%,100% { box-shadow: 0 0 20px rgba(0,207,255,0.2), inset 0 0 15px rgba(0,207,255,0.05); }
+  50%      { box-shadow: 0 0 35px rgba(0,207,255,0.4), inset 0 0 20px rgba(0,207,255,0.1); }
+}
+@keyframes flow {
+  0%   { background-position: -100px 0; }
+  100% { background-position: 100px 0; }
+}
+@keyframes slideUp {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+.slideup { animation: slideUp 0.4s ease forwards; }
+
+/* ══ MULTI-CHART ROW ══ */
+.chart-trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 6px 10px; }
+.trio-item { }
+.trio-lbl { font-size: 10px; color: var(--text2); margin-bottom: 3px; }
+.trio-val { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ GNB ══ -->
+<div class="gnb">
+  <div class="gnb-logo">
+    <div class="gnb-logo-icon">R</div>
+    RENOBIT
+  </div>
+  <nav class="gnb-nav">
+    <div class="gnb-tab active">종합상황 대시보드</div>
+    <div class="gnb-tab">인프라 현황</div>
+    <div class="gnb-tab">비즈니스 현황</div>
+    <div class="gnb-tab">통합운영관리</div>
+    <div class="gnb-tab">관리자</div>
+  </nav>
+  <div class="gnb-right">
+    <div class="gnb-status">
+      <div class="gnb-dot" style="background:var(--mint);box-shadow:0 0 5px var(--mint);"></div>
+      <span>전체 정상</span>
+    </div>
+    <div class="gnb-status">
+      <div class="gnb-dot" style="background:var(--orange);box-shadow:0 0 5px var(--orange);animation:blink 1.5s infinite;"></div>
+      <span>경고 3</span>
+    </div>
+    <div>
+      <div class="gnb-date" id="gnbDate">2025-04-17 Thu</div>
+    </div>
+    <div class="gnb-time" id="gnbClock">09:00:00</div>
+    <div class="gnb-user">
+      <div class="gnb-avatar">관</div>
+      관리자
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- ════ LEFT ════ -->
+  <div class="panel">
+
+    <!-- KPI 6개 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan);"></div>
+        <div class="sec-title">핵심 성능 지표</div>
+        <div class="sec-meta">실시간</div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi cyan">
+          <div class="kpi-label">현재 TPS</div>
+          <div class="kpi-val"><span id="kpiTps">4,842</span></div>
+          <div class="kpi-trend up" id="kpiTpsTrend">▲ +3.2%</div>
+        </div>
+        <div class="kpi mint">
+          <div class="kpi-label">API 정상률</div>
+          <div class="kpi-val"><span id="kpiApi">99.7</span><span class="unit">%</span></div>
+          <div class="kpi-trend up">▲ SLA 충족</div>
+        </div>
+        <div class="kpi gold">
+          <div class="kpi-label">가상서버</div>
+          <div class="kpi-val"><span id="kpiVm">3,562</span></div>
+          <div class="kpi-sub">가동 중 / 3,600 총계</div>
+        </div>
+        <div class="kpi blue">
+          <div class="kpi-label">일 승인거래</div>
+          <div class="kpi-val" style="font-size:16px;"><span id="kpiApv">858,965</span></div>
+          <div class="kpi-trend up">▲ 어제 대비 +1.2%</div>
+        </div>
+        <div class="kpi purple">
+          <div class="kpi-label">평균 응답시간</div>
+          <div class="kpi-val"><span id="kpiResp">0.83</span><span class="unit">ms</span></div>
+          <div class="kpi-trend up">▲ 목표 1ms 이하</div>
+        </div>
+        <div class="kpi" style="--c:var(--orange)">
+          <div class="kpi-label" style="">이벤트</div>
+          <div class="kpi-val" style="color:var(--orange)"><span id="kpiEvt">28</span></div>
+          <div class="kpi-sub">처리 중 3 / 완료 25</div>
+          <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:var(--orange);box-shadow:2px 0 8px rgba(255,153,0,0.4);border-radius:0;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 서비스 상태 -->
+    <div class="sec" style="flex:1;min-height:0;">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--mint);box-shadow:0 0 6px var(--mint);"></div>
+        <div class="sec-title">서비스별 현황</div>
+        <div class="sec-meta">7개 서비스</div>
+      </div>
+      <div class="sec-body" style="padding:0;">
+        <table class="svc-table">
+          <thead>
+            <tr>
+              <th>서비스</th>
+              <th>TPS</th>
+              <th>응답(ms)</th>
+              <th>오류율</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="svcBody">
+            <tr><td class="svc-name">코어뱅킹</td><td class="svc-val" style="color:var(--cyan)">1,824</td><td class="svc-val">0.72</td><td class="svc-val" style="color:var(--mint)">0.01%</td><td><span class="pill ok">정상</span></td></tr>
+            <tr><td class="svc-name">인터넷뱅킹</td><td class="svc-val" style="color:var(--cyan)">956</td><td class="svc-val">0.91</td><td class="svc-val" style="color:var(--mint)">0.03%</td><td><span class="pill ok">정상</span></td></tr>
+            <tr><td class="svc-name">모바일뱅킹</td><td class="svc-val" style="color:var(--cyan)">1,203</td><td class="svc-val">1.05</td><td class="svc-val" style="color:var(--orange)">0.12%</td><td><span class="pill warn">경고</span></td></tr>
+            <tr><td class="svc-name">ATM 네트워크</td><td class="svc-val" style="color:var(--cyan)">487</td><td class="svc-val">0.65</td><td class="svc-val" style="color:var(--mint)">0.00%</td><td><span class="pill ok">정상</span></td></tr>
+            <tr><td class="svc-name">FEP/전문</td><td class="svc-val" style="color:var(--cyan)">312</td><td class="svc-val">0.88</td><td class="svc-val" style="color:var(--mint)">0.02%</td><td><span class="pill ok">정상</span></td></tr>
+            <tr><td class="svc-name">EDW/분석</td><td class="svc-val" style="color:var(--cyan)">60</td><td class="svc-val">2.41</td><td class="svc-val" style="color:var(--orange)">0.08%</td><td><span class="pill warn">경고</span></td></tr>
+            <tr><td class="svc-name">보안/인증</td><td class="svc-val" style="color:var(--cyan)">0</td><td class="svc-val">—</td><td class="svc-val" style="color:var(--red)">—</td><td><span class="pill err">점검중</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 이벤트 로그 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--orange);box-shadow:0 0 6px var(--orange);animation:blink 1.5s infinite;"></div>
+        <div class="sec-title">이벤트 로그</div>
+        <div class="sec-meta" id="evtCount">28</div>
+      </div>
+      <div class="evt-list" id="evtList">
+        <div class="evt-item er slideup"><div class="evt-icon">🔴</div><div class="evt-body"><div class="evt-msg">보안/인증 서버 #3 응답 없음 — 자동 Failover 진행 중</div><div class="evt-time" id="et0">09:02:14</div></div></div>
+        <div class="evt-item wa"><div class="evt-icon">🟠</div><div class="evt-body"><div class="evt-msg">모바일뱅킹 WAS CPU 78% 임계치 초과 감지</div><div class="evt-time">09:01:47</div></div></div>
+        <div class="evt-item wa"><div class="evt-icon">🟠</div><div class="evt-body"><div class="evt-msg">EDW DB 세션 수 급증 (현재 312 / 임계치 300)</div><div class="evt-time">09:00:55</div></div></div>
+        <div class="evt-item ok"><div class="evt-icon">🟢</div><div class="evt-body"><div class="evt-msg">코어뱅킹 야간 배치 정상 완료 (처리건수 1,284,502)</div><div class="evt-time">08:58:30</div></div></div>
+        <div class="evt-item ci"><div class="evt-icon">🔵</div><div class="evt-body"><div class="evt-msg">인프라 자동 스케일아웃 실행 — VM 8대 추가 기동</div><div class="evt-time">08:55:11</div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /panel left -->
+
+  <!-- ════ CENTER ════ -->
+  <div class="center-panel">
+
+    <!-- 인프라 토폴로지 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot"></div>
+        <div class="sec-title">인프라 토폴로지 현황</div>
+        <div class="sec-meta">실시간 연결 모니터링</div>
+      </div>
+      <div class="topo-wrap">
+        <!-- 금융권 -->
+        <div class="topo-group">
+          <div class="topo-label">금융 채널</div>
+          <div class="topo-nodes">
+            <div class="topo-node"><span class="ni">🏦</span> 코어뱅킹<span class="ns">● 정상</span></div>
+            <div class="topo-node"><span class="ni">📱</span> 모바일<span class="ns" style="color:var(--orange);">⚠ 경고</span></div>
+            <div class="topo-node"><span class="ni">💻</span> 인터넷<span class="ns">● 정상</span></div>
+            <div class="topo-node"><span class="ni">🏧</span> ATM<span class="ns">● 정상</span></div>
+          </div>
+        </div>
+        <!-- 연결선 -->
+        <div class="topo-conn">
+          <div class="conn-dot"></div>
+          <div class="conn-line" style="width:40px;"></div>
+        </div>
+        <!-- 중앙 허브 -->
+        <div class="topo-center">
+          <div class="topo-hub">🏛️</div>
+          <div style="font-size:10px;color:var(--cyan);margin-top:4px;font-weight:600;">ESB / FEP</div>
+          <div style="font-size:9.5px;color:var(--text3);">금융 통합버스</div>
+        </div>
+        <!-- 연결선 -->
+        <div class="topo-conn">
+          <div class="conn-line" style="width:40px;"></div>
+          <div class="conn-dot"></div>
+        </div>
+        <!-- 인프라 -->
+        <div class="topo-group">
+          <div class="topo-label">인프라 계층</div>
+          <div class="topo-nodes">
+            <div class="topo-node"><span class="ni">⚙️</span> WAS 클러스터<span class="ns">● 32대</span></div>
+            <div class="topo-node"><span class="ni">🗄️</span> DB 클러스터<span class="ns">● 16대</span></div>
+            <div class="topo-node"><span class="ni">🌐</span> 네트워크<span class="ns">● 정상</span></div>
+          </div>
+        </div>
+        <!-- 연결선 -->
+        <div class="topo-conn">
+          <div class="conn-dot"></div>
+          <div class="conn-line" style="width:40px;"></div>
+        </div>
+        <!-- 클라우드 -->
+        <div class="topo-group">
+          <div class="topo-label">클라우드 / DR</div>
+          <div class="topo-nodes">
+            <div class="topo-node"><span class="ni">☁️</span> AWS<span class="ns">● 890 VM</span></div>
+            <div class="topo-node"><span class="ni">☁️</span> Azure<span class="ns">● 650 VM</span></div>
+            <div class="topo-node"><span class="ni">☁️</span> NCP<span class="ns">● 420 VM</span></div>
+            <div class="topo-node"><span class="ni">🔄</span> DR 센터<span class="ns">● 대기중</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TPS 실시간 차트 + 3개 하위 차트 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--cyan);"></div>
+        <div class="sec-title">TPS / 응답시간 실시간 현황</div>
+        <div class="sec-meta" id="tpsLabel">현재 4,842 TPS</div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="tpsChart" width="100%" height="80" viewBox="0 0 700 80" preserveAspectRatio="none" class="sparkline">
+          <defs>
+            <linearGradient id="tpsGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#00cfff" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#00cfff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="respGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5c842" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#f5c842" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="tpsArea" class="area-fill" fill="url(#tpsGrad)"/>
+          <path id="tpsLine" class="line-main" stroke="#00cfff"/>
+          <path id="respLine" class="line-prev" stroke="#f5c842"/>
+        </svg>
+        <div style="display:flex;gap:14px;margin-top:2px;">
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);">
+            <div style="width:18px;height:2px;background:var(--cyan);"></div> 현재 TPS
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);">
+            <div style="width:18px;height:1px;background:var(--gold);border-top:1px dashed var(--gold);"></div> 응답시간(×100)
+          </div>
+        </div>
+      </div>
+      <!-- 3-분할 미니차트 -->
+      <div class="chart-trio">
+        <div class="trio-item">
+          <div class="trio-lbl">코어뱅킹 TPS</div>
+          <div class="trio-val" id="cTps">1,824</div>
+          <svg width="100%" height="32" viewBox="0 0 200 32" preserveAspectRatio="none" class="sparkline">
+            <path id="sparkA" class="line-main" stroke="#00cfff"/>
+          </svg>
+        </div>
+        <div class="trio-item">
+          <div class="trio-lbl">모바일 TPS</div>
+          <div class="trio-val" id="mTps">1,203</div>
+          <svg width="100%" height="32" viewBox="0 0 200 32" preserveAspectRatio="none" class="sparkline">
+            <path id="sparkB" class="line-main" stroke="#ff9900"/>
+          </svg>
+        </div>
+        <div class="trio-item">
+          <div class="trio-lbl">인터넷뱅킹 TPS</div>
+          <div class="trio-val" id="eTps">956</div>
+          <svg width="100%" height="32" viewBox="0 0 200 32" preserveAspectRatio="none" class="sparkline">
+            <path id="sparkC" class="line-main" stroke="#9b6cff"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Health -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--mint);"></div>
+        <div class="sec-title">API Health 현황</div>
+        <div class="sec-meta">
+          <span style="color:var(--mint);">● Up 6</span>
+          &nbsp;<span style="color:var(--red);">● Down 1</span>
+          &nbsp;<span style="color:var(--orange);">● Warn 1</span>
+        </div>
+      </div>
+      <div class="api-grid">
+        <div class="api-cell up"><div class="api-name">로그인 인증</div><div class="api-stat"><span class="api-resp up">0.41ms</span><span class="api-tps">2,102 TPS</span></div></div>
+        <div class="api-cell up"><div class="api-name">계좌조회</div><div class="api-stat"><span class="api-resp up">0.62ms</span><span class="api-tps">1,548 TPS</span></div></div>
+        <div class="api-cell up"><div class="api-name">이체처리</div><div class="api-stat"><span class="api-resp up">0.88ms</span><span class="api-tps">487 TPS</span></div></div>
+        <div class="api-cell warn"><div class="api-name">한도조회</div><div class="api-stat"><span class="api-resp warn">1.24ms</span><span class="api-tps">312 TPS</span></div></div>
+        <div class="api-cell up"><div class="api-name">공과금납부</div><div class="api-stat"><span class="api-resp up">0.55ms</span><span class="api-tps">204 TPS</span></div></div>
+        <div class="api-cell up"><div class="api-name">카드결제</div><div class="api-stat"><span class="api-resp up">0.71ms</span><span class="api-tps">388 TPS</span></div></div>
+        <div class="api-cell down"><div class="api-name">생체인증</div><div class="api-stat"><span class="api-resp down">—</span><span class="api-tps" style="color:var(--red);">점검중</span></div></div>
+        <div class="api-cell up"><div class="api-name">환율조회</div><div class="api-stat"><span class="api-resp up">0.19ms</span><span class="api-tps">89 TPS</span></div></div>
+      </div>
+    </div>
+
+    <!-- DB / WAS 리소스 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--purple);"></div>
+        <div class="sec-title">서버 리소스 현황</div>
+        <div class="sec-meta">WAS 32대 · DB 16대</div>
+      </div>
+      <div class="res-grid">
+        <div class="res-item">
+          <div class="res-header"><span class="res-name">WAS CPU 평균</span><span class="res-pct" style="color:var(--orange);" id="wasCpu">68%</span></div>
+          <div class="res-bar"><div class="res-fill" id="wasCpuBar" style="width:68%;background:linear-gradient(90deg,#4370ff,#ff9900);"></div></div>
+        </div>
+        <div class="res-item">
+          <div class="res-header"><span class="res-name">WAS 메모리</span><span class="res-pct" style="color:var(--cyan);" id="wasMem">52%</span></div>
+          <div class="res-bar"><div class="res-fill" id="wasMemBar" style="width:52%;background:linear-gradient(90deg,#4370ff,#00cfff);"></div></div>
+        </div>
+        <div class="res-item">
+          <div class="res-header"><span class="res-name">DB CPU 평균</span><span class="res-pct" style="color:var(--mint);" id="dbCpu">41%</span></div>
+          <div class="res-bar"><div class="res-fill" id="dbCpuBar" style="width:41%;background:linear-gradient(90deg,#00e5a0,#4370ff);"></div></div>
+        </div>
+        <div class="res-item">
+          <div class="res-header"><span class="res-name">DB 디스크 I/O</span><span class="res-pct" style="color:var(--gold);" id="dbDisk">79%</span></div>
+          <div class="res-bar"><div class="res-fill" id="dbDiskBar" style="width:79%;background:linear-gradient(90deg,#f5c842,#ff9900);"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /center -->
+
+  <!-- ════ RIGHT ════ -->
+  <div class="panel">
+
+    <!-- 승인거래 통계 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--gold);box-shadow:0 0 6px var(--gold);"></div>
+        <div class="sec-title">승인거래 현황</div>
+        <div class="sec-meta">금일 누적</div>
+      </div>
+      <div class="apv-grid">
+        <div class="apv-card">
+          <div class="apv-label">총 승인건수</div>
+          <div class="apv-val gold" id="apvTotal">858,965</div>
+          <div class="apv-sub">전일 대비 +1.2%</div>
+        </div>
+        <div class="apv-card">
+          <div class="apv-label">승인금액(억)</div>
+          <div class="apv-val cyan" id="apvAmt">4,712</div>
+          <div class="apv-sub">억원</div>
+        </div>
+        <div class="apv-card">
+          <div class="apv-label">취소건수</div>
+          <div class="apv-val orange" id="apvCancel">1,248</div>
+          <div class="apv-sub">취소율 0.15%</div>
+        </div>
+        <div class="apv-card">
+          <div class="apv-label">오류건수</div>
+          <div class="apv-val" style="color:var(--red);" id="apvErr">34</div>
+          <div class="apv-sub">오류율 0.004%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 클라우드 VM 분산 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--cyan);"></div>
+        <div class="sec-title">클라우드 VM 분산 현황</div>
+        <div class="sec-meta">총 3,562 가동</div>
+      </div>
+      <div class="donut-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="35" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="12"/>
+          <!-- AWS: 890/3562 = 25% → 219.9° -->
+          <circle id="donut1" cx="45" cy="45" r="35" fill="none" stroke="#ff9900" stroke-width="12"
+            stroke-dasharray="55 165" stroke-dashoffset="0" transform="rotate(-90 45 45)"/>
+          <!-- Azure: 650/3562 = 18.2% → 65.6° -->
+          <circle id="donut2" cx="45" cy="45" r="35" fill="none" stroke="#00cfff" stroke-width="12"
+            stroke-dasharray="40 180" stroke-dashoffset="-55" transform="rotate(-90 45 45)"/>
+          <!-- GCP: 602/3562 = 16.9% → 61° -->
+          <circle id="donut3" cx="45" cy="45" r="35" fill="none" stroke="#4370ff" stroke-width="12"
+            stroke-dasharray="37 183" stroke-dashoffset="-95" transform="rotate(-90 45 45)"/>
+          <!-- NCP: 420/3562 = 11.8% → 42.5° -->
+          <circle id="donut4" cx="45" cy="45" r="35" fill="none" stroke="#00e5a0" stroke-width="12"
+            stroke-dasharray="26 194" stroke-dashoffset="-132" transform="rotate(-90 45 45)"/>
+          <text x="45" y="41" text-anchor="middle" fill="#fff" font-size="11" font-family="JetBrains Mono,monospace" font-weight="600">3,562</text>
+          <text x="45" y="53" text-anchor="middle" fill="#7a9fcf" font-size="8">VM 총계</text>
+        </svg>
+        <div class="donut-legend">
+          <div class="donut-item"><div class="donut-swatch" style="background:#ff9900;"></div><span class="donut-label">AWS</span><span class="donut-count">890</span><span class="donut-pct">25%</span></div>
+          <div class="donut-item"><div class="donut-swatch" style="background:#00cfff;"></div><span class="donut-label">Azure</span><span class="donut-count">650</span><span class="donut-pct">18%</span></div>
+          <div class="donut-item"><div class="donut-swatch" style="background:#4370ff;"></div><span class="donut-label">GCP</span><span class="donut-count">602</span><span class="donut-pct">17%</span></div>
+          <div class="donut-item"><div class="donut-swatch" style="background:#00e5a0;"></div><span class="donut-label">NCP (KR)</span><span class="donut-count">420</span><span class="donut-pct">12%</span></div>
+          <div class="donut-item"><div class="donut-swatch" style="background:#9b6cff;"></div><span class="donut-label">On-premise</span><span class="donut-count">1,000</span><span class="donut-pct">28%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CI/CD 배포현황 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--purple);"></div>
+        <div class="sec-title">CI/CD 배포 현황</div>
+        <div class="sec-meta">금일</div>
+      </div>
+      <div class="cicd-grid">
+        <div class="cicd-item">
+          <div class="cicd-num" style="color:var(--cyan);" id="cicdDeploy">49</div>
+          <div class="cicd-label">배포 대기</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-num" style="color:var(--orange);" id="cicdRun">10</div>
+          <div class="cicd-label">배포 진행중</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-num" style="color:var(--mint);" id="cicdDone">1</div>
+          <div class="cicd-label">배포 완료</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-num" style="color:var(--red);" id="cicdFail">0</div>
+          <div class="cicd-label">배포 실패</div>
+        </div>
+      </div>
+      <!-- 배포 진행 바 -->
+      <div style="padding:4px 8px 8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px;font-size:9.5px;color:var(--text3);">
+          <span>금일 총 배포 진행률</span>
+          <span style="font-family:var(--mono);color:var(--mint);">1 / 60 완료</span>
+        </div>
+        <div class="res-bar">
+          <div class="res-fill" style="width:1.7%;background:linear-gradient(90deg,#44cc16,#00cfff);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 보안 현황 -->
+    <div class="sec">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--red);box-shadow:0 0 6px var(--red);animation:blink 1.5s infinite;"></div>
+        <div class="sec-title">보안 모니터링</div>
+        <div class="sec-meta">실시간</div>
+      </div>
+      <div class="sec-grid">
+        <div class="sec-item">
+          <div class="sec-ico">🛡️</div>
+          <div class="sec-body2">
+            <div class="sec-name2">차단 시도</div>
+            <div class="sec-count" style="color:var(--red);" id="secBlock">1,247</div>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div class="sec-ico">🔐</div>
+          <div class="sec-body2">
+            <div class="sec-name2">인증 실패</div>
+            <div class="sec-count" style="color:var(--orange);" id="secFail">38</div>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div class="sec-ico">🔍</div>
+          <div class="sec-body2">
+            <div class="sec-name2">이상 탐지</div>
+            <div class="sec-count" style="color:var(--gold);" id="secAnomaly">5</div>
+          </div>
+        </div>
+        <div class="sec-item">
+          <div class="sec-ico">✅</div>
+          <div class="sec-body2">
+            <div class="sec-name2">정책 준수</div>
+            <div class="sec-count" style="color:var(--mint);">100%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 네트워크 대역폭 -->
+    <div class="sec" style="flex:1;min-height:0;">
+      <div class="sec-header">
+        <div class="sec-dot" style="background:var(--primary);"></div>
+        <div class="sec-title">네트워크 대역폭</div>
+        <div class="sec-meta" id="bwLabel">In 4.2Gbps / Out 3.8Gbps</div>
+      </div>
+      <div class="chart-wrap" style="padding-top:4px;">
+        <svg id="bwChart" width="100%" height="70" viewBox="0 0 300 70" preserveAspectRatio="none" class="sparkline">
+          <defs>
+            <linearGradient id="bwGradIn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4370ff" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#4370ff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="bwGradOut" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9b6cff" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#9b6cff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path id="bwAreaIn"  class="area-fill" fill="url(#bwGradIn)"/>
+          <path id="bwLineIn"  class="line-main" stroke="#4370ff"/>
+          <path id="bwLineOut" class="line-prev" stroke="#9b6cff" stroke-dasharray="none" stroke-width="1.2"/>
+        </svg>
+        <div style="display:flex;gap:14px;margin-top:2px;">
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);">
+            <div style="width:14px;height:2px;background:#4370ff;"></div> Inbound
+          </div>
+          <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);">
+            <div style="width:14px;height:1.5px;background:#9b6cff;"></div> Outbound
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panel right -->
+</div><!-- /main -->
+
+<!-- ══ STATUS BAR ══ -->
+<div class="statusbar">
+  <div class="sb-item"><div class="sb-dot" style="background:var(--mint);"></div><span>시스템 정상</span></div>
+  <div class="sb-item">수집 에이전트 <span class="sb-val" style="color:var(--mint);">42/42 가동</span></div>
+  <div class="sb-item">데이터 수집 주기 <span class="sb-val">2.4s</span></div>
+  <div class="sb-item">DB 커넥션 <span class="sb-val" id="sbDb">Active 312 / Max 1,000</span></div>
+  <div class="sb-item">네트워크 지연 <span class="sb-val" id="sbLatency">0.3ms</span></div>
+  <div class="sb-spacer"></div>
+  <div class="sb-item">마지막 업데이트 <span class="sb-val" id="sbUpdate">09:02:18</span></div>
+  <div class="sb-item" style="color:var(--text3);">FinCo IT 인프라 통합 모니터링 v2.4 · Powered by RENOBIT</div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ══ CLOCK ══
+function pad(n) { return String(n).padStart(2,'0'); }
+function updateClock() {
+  var now = new Date();
+  document.getElementById('gnbClock').textContent =
+    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+  var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  document.getElementById('gnbDate').textContent =
+    now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) + ' ' + days[now.getDay()];
+  document.getElementById('sbUpdate').textContent =
+    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══ CHART DATA ══
+var N = 40;
+var tpsHistory = [];
+var coreHistory = [], mobileHistory = [], inetHistory = [];
+var bwInHistory = [], bwOutHistory = [];
+var respHistory = [];
+
+// 초기값 생성
+for (var i = 0; i < N; i++) {
+  var t = 4200 + Math.round(Math.random() * 900);
+  tpsHistory.push(t);
+  coreHistory.push(Math.round(t * 0.38 + Math.random() * 100));
+  mobileHistory.push(Math.round(t * 0.25 + Math.random() * 80));
+  inetHistory.push(Math.round(t * 0.20 + Math.random() * 60));
+  respHistory.push(60 + Math.round(Math.random() * 50)); // ×100 scale
+  bwInHistory.push(3.5 + Math.random() * 1.5);
+  bwOutHistory.push(3.0 + Math.random() * 1.2);
+}
+
+function makePath(data, w, h, minV, maxV) {
+  var pts = data.map(function(v, i) {
+    var x = (i / (data.length - 1)) * w;
+    var y = h - ((v - minV) / (maxV - minV)) * (h - 4) - 2;
+    return x + ',' + y;
+  });
+  return 'M' + pts.join('L');
+}
+function makeArea(data, w, h, minV, maxV) {
+  var pts = data.map(function(v, i) {
+    var x = (i / (data.length - 1)) * w;
+    var y = h - ((v - minV) / (maxV - minV)) * (h - 4) - 2;
+    return x + ',' + y;
+  });
+  return 'M0,' + h + 'L' + pts.join('L') + 'L' + w + ',' + h + 'Z';
+}
+
+function updateCharts() {
+  // TPS main
+  var mn = 3000, mx = 6000;
+  var el = document.getElementById('tpsLine');
+  if (el) el.setAttribute('d', makePath(tpsHistory, 700, 80, mn, mx));
+  var ae = document.getElementById('tpsArea');
+  if (ae) ae.setAttribute('d', makeArea(tpsHistory, 700, 80, mn, mx));
+  var re = document.getElementById('respLine');
+  if (re) re.setAttribute('d', makePath(respHistory, 700, 80, 40, 160));
+
+  // sparks
+  var spA = document.getElementById('sparkA');
+  if (spA) spA.setAttribute('d', makePath(coreHistory, 200, 32, 1400, 2200));
+  var spB = document.getElementById('sparkB');
+  if (spB) spB.setAttribute('d', makePath(mobileHistory, 200, 32, 900, 1700));
+  var spC = document.getElementById('sparkC');
+  if (spC) spC.setAttribute('d', makePath(inetHistory, 200, 32, 600, 1400));
+
+  // BW
+  var bi = document.getElementById('bwLineIn');
+  var bo = document.getElementById('bwLineOut');
+  var ba = document.getElementById('bwAreaIn');
+  if (bi) bi.setAttribute('d', makePath(bwInHistory, 300, 70, 2, 7));
+  if (bo) bo.setAttribute('d', makePath(bwOutHistory, 300, 70, 2, 7));
+  if (ba) ba.setAttribute('d', makeArea(bwInHistory, 300, 70, 2, 7));
+}
+updateCharts();
+
+// ══ REAL-TIME SIMULATION ══
+var tpsVal = 4842;
+var apvTotal = 858965;
+var apvAmt = 4712;
+
+setInterval(function() {
+  // TPS fluctuation
+  var delta = Math.round((Math.random() - 0.48) * 220);
+  tpsVal = Math.max(3200, Math.min(6500, tpsVal + delta));
+  tpsHistory.shift(); tpsHistory.push(tpsVal);
+
+  var cDelta = Math.round((Math.random() - 0.5) * 80);
+  var mDelta = Math.round((Math.random() - 0.5) * 60);
+  var eDelta = Math.round((Math.random() - 0.5) * 50);
+  var cVal = Math.max(1400, Math.min(2200, coreHistory[coreHistory.length-1] + cDelta));
+  var mVal = Math.max(900,  Math.min(1700, mobileHistory[mobileHistory.length-1] + mDelta));
+  var eVal = Math.max(600,  Math.min(1400, inetHistory[inetHistory.length-1] + eDelta));
+  coreHistory.shift(); coreHistory.push(cVal);
+  mobileHistory.shift(); mobileHistory.push(mVal);
+  inetHistory.shift(); inetHistory.push(eVal);
+
+  var rDelta = Math.round((Math.random() - 0.5) * 15);
+  var rVal = Math.max(40, Math.min(160, respHistory[respHistory.length-1] + rDelta));
+  respHistory.shift(); respHistory.push(rVal);
+
+  var bIn  = bwInHistory[bwInHistory.length-1] + (Math.random()-0.5)*0.4;
+  var bOut = bwOutHistory[bwOutHistory.length-1] + (Math.random()-0.5)*0.3;
+  bIn = Math.max(2.8, Math.min(6.5, bIn));
+  bOut = Math.max(2.2, Math.min(5.5, bOut));
+  bwInHistory.shift(); bwInHistory.push(bIn);
+  bwOutHistory.shift(); bwOutHistory.push(bOut);
+
+  updateCharts();
+
+  // UI updates
+  var kpiEl = document.getElementById('kpiTps');
+  if (kpiEl) kpiEl.textContent = tpsVal.toLocaleString();
+  var tpsLbl = document.getElementById('tpsLabel');
+  if (tpsLbl) tpsLbl.textContent = '현재 ' + tpsVal.toLocaleString() + ' TPS';
+  var cTpsEl = document.getElementById('cTps');
+  if (cTpsEl) cTpsEl.textContent = cVal.toLocaleString();
+  var mTpsEl = document.getElementById('mTps');
+  if (mTpsEl) mTpsEl.textContent = mVal.toLocaleString();
+  var eTpsEl = document.getElementById('eTps');
+  if (eTpsEl) eTpsEl.textContent = eVal.toLocaleString();
+  var bwLbl = document.getElementById('bwLabel');
+  if (bwLbl) bwLbl.textContent = 'In ' + bIn.toFixed(1) + 'Gbps / Out ' + bOut.toFixed(1) + 'Gbps';
+
+  // WAS / DB resources
+  var wasCpuVal = Math.max(45, Math.min(92, parseFloat(document.getElementById('wasCpu').textContent) + (Math.random()-0.5)*4));
+  document.getElementById('wasCpu').textContent = Math.round(wasCpuVal) + '%';
+  document.getElementById('wasCpuBar').style.width = Math.round(wasCpuVal) + '%';
+
+}, 2400);
+
+// ══ APPROVAL INCREMENT ══
+setInterval(function() {
+  var inc = Math.round(Math.random() * 12 + 2);
+  apvTotal += inc;
+  apvAmt += Math.round(inc * 0.0055);
+  var el = document.getElementById('kpiApv');
+  if (el) el.textContent = apvTotal.toLocaleString();
+  var el2 = document.getElementById('apvTotal');
+  if (el2) el2.textContent = apvTotal.toLocaleString();
+  var el3 = document.getElementById('apvAmt');
+  if (el3) el3.textContent = apvAmt.toLocaleString();
+}, 1800);
+
+// ══ EVENT COUNTER INCREMENT ══
+var evtCount = 28;
+setInterval(function() {
+  if (Math.random() < 0.25) {
+    evtCount++;
+    var el = document.getElementById('kpiEvt');
+    if (el) el.textContent = evtCount;
+    var el2 = document.getElementById('evtCount');
+    if (el2) el2.textContent = evtCount;
+  }
+}, 5000);
+
+// ══ SECURITY BLOCK INCREMENT ══
+var secBlockVal = 1247;
+setInterval(function() {
+  secBlockVal += Math.round(Math.random() * 5);
+  var el = document.getElementById('secBlock');
+  if (el) el.textContent = secBlockVal.toLocaleString();
+}, 3200);
+
+// ══ DB CONNECTION UPDATE ══
+setInterval(function() {
+  var dbConn = 295 + Math.round(Math.random() * 35);
+  var el = document.getElementById('sbDb');
+  if (el) el.textContent = 'Active ' + dbConn + ' / Max 1,000';
+}, 4000);
+</script>
+</body>
+</html>

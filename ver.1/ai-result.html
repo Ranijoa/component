@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 추천 결과 — DT.AI Studio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #4370ff;
+            --primary-dark: #2a50e0;
+            --primary-glow: rgba(67,112,255,0.2);
+            --accent-green: #44cc16;
+            --accent-orange: #ff9900;
+            --bg: #f4f7ff;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --navy: #0b1d58;
+            --sidebar-w: 300px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Pretendard', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* ============= HEADER ============= */
+        .header {
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 100%;
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--primary), #6e8fff);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span { color: var(--primary); }
+
+        .logo-badge {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--primary);
+            background: #eef3ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            margin-left: -4px;
+        }
+
+        .header-center {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 32px;
+        }
+
+        .header-prompt-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f4f7ff;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-prompt-bar:hover {
+            border-color: var(--primary);
+            background: #eef3ff;
+        }
+
+        .header-prompt-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+
+        .prompt-edit-btn {
+            font-size: 11px;
+            color: var(--primary);
+            font-weight: 700;
+            background: #eef3ff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-outline-sm {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .btn-outline-sm:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #eef3ff;
+        }
+
+        .btn-primary-sm {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary-sm:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 3px 10px var(--primary-glow);
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #a78bfa);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: white;
+        }
+
+        /* ============= LAYOUT ============= */
+        .page-layout {
+            display: grid;
+            grid-template-columns: 1fr var(--sidebar-w);
+            min-height: calc(100vh - 64px);
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ============= MAIN CONTENT ============= */
+        .main-content {
+            padding: 28px 32px;
+            min-width: 0;
+        }
+
+        /* ============= AI ANALYSIS HEADER ============= */
+        .ai-analysis-bar {
+            background: linear-gradient(135deg, var(--navy) 0%, #1a3080 100%);
+            border-radius: 14px;
+            padding: 22px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ai-thinking-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(67,112,255,0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .ai-analysis-content {
+            flex: 1;
+        }
+
+        .ai-analysis-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .ai-analysis-prompt {
+            font-size: 15px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.92);
+            line-height: 1.5;
+        }
+
+        .ai-analysis-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ai-tag {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        .ai-tag-blue {
+            background: rgba(67,112,255,0.3);
+            color: #91b4ff;
+            border: 1px solid rgba(67,112,255,0.4);
+        }
+
+        .ai-tag-green {
+            background: rgba(68,204,22,0.2);
+            color: #7de84a;
+            border: 1px solid rgba(68,204,22,0.3);
+        }
+
+        .ai-tag-orange {
+            background: rgba(255,153,0,0.2);
+            color: #ffcc66;
+            border: 1px solid rgba(255,153,0,0.3);
+        }
+
+        .ai-analysis-stats {
+            display: flex;
+            gap: 24px;
+            flex-shrink: 0;
+        }
+
+        .ai-stat-box {
+            text-align: center;
+        }
+
+        .ai-stat-box-num {
+            font-size: 26px;
+            font-weight: 900;
+            color: white;
+            line-height: 1;
+        }
+
+        .ai-stat-box-label {
+            font-size: 11px;
+            color: rgba(255,255,255,0.45);
+            margin-top: 3px;
+        }
+
+        .ai-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(255,255,255,0.1);
+            margin: auto 0;
+        }
+
+        /* ============= RESULT TABS ============= */
+        .result-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            width: fit-content;
+        }
+
+        .result-tab {
+            padding: 7px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-count {
+            background: rgba(255,255,255,0.25);
+            border-radius: 10px;
+            padding: 1px 7px;
+            font-size: 11px;
+        }
+
+        .result-tab:not(.active) .tab-count {
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        /* ============= SECTION HEADER ============= */
+        .result-section {
+            margin-bottom: 36px;
+        }
+
+        .result-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .result-section-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-section-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .see-all-link {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* ============= TEMPLATE RECOMMENDATION CARDS ============= */
+        .template-rec-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .template-rec-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+
+        .template-rec-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 28px rgba(67,112,255,0.14);
+            transform: translateY(-3px);
+        }
+
+        .template-rec-card.top-pick {
+            border-color: var(--primary);
+            box-shadow: 0 4px 18px rgba(67,112,255,0.15);
+        }
+
+        .rec-preview {
+            height: 140px;
+            background: linear-gradient(135deg, #0d2268, #1a3a9f);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rec-preview-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 7px;
+            padding: 12px;
+            height: 100%;
+        }
+
+        .rec-block {
+            background: rgba(67,112,255,0.35);
+            border-radius: 5px;
+        }
+
+        .rec-block.span2 { grid-column: span 2; }
+        .rec-block.accent { background: rgba(68,204,22,0.45); }
+        .rec-block.warm { background: rgba(255,153,0,0.45); }
+        .rec-block.light { background: rgba(255,255,255,0.15); }
+
+        .match-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .match-high {
+            background: rgba(68,204,22,0.9);
+            color: white;
+        }
+
+        .match-mid {
+            background: rgba(255,153,0,0.9);
+            color: white;
+        }
+
+        .match-good {
+            background: rgba(67,112,255,0.9);
+            color: white;
+        }
+
+        .top-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 5px;
+            letter-spacing: 0.3px;
+        }
+
+        .rec-body {
+            padding: 16px 18px;
+        }
+
+        .rec-domain-tags {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .rec-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .rt-blue { background: #eef3ff; color: var(--primary); }
+        .rt-green { background: #edfff0; color: #15803d; }
+        .rt-gray { background: #f1f5f9; color: #64748b; }
+        .rt-orange { background: #fff6e8; color: #b45309; }
+
+        .rec-name {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            line-height: 1.3;
+        }
+
+        .rec-why {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .rec-why strong {
+            color: var(--primary);
+        }
+
+        .rec-components {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .rec-comp-chip {
+            font-size: 11px;
+            background: #f8faff;
+            border: 1px solid #e0e8ff;
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .rec-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px;
+            border-top: 1px solid #f4f7ff;
+        }
+
+        .rec-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            padding: 6px 13px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .action-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .action-secondary {
+            background: #f1f5f9;
+            color: var(--text-secondary);
+        }
+
+        .action-secondary:hover {
+            background: #eef3ff;
+            color: var(--primary);
+        }
+
+        .rec-comp-count {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ============= COMPONENT RECOMMENDATIONS ============= */
+        .comp-rec-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .comp-rec-card {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .comp-rec-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 16px rgba(67,112,255,0.12);
+            transform: translateY(-2px);
+        }
+
+        .comp-preview-thumb {
+            height: 80px;
+            background: linear-gradient(135deg, #0f2d7a, #1e4baf);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comp-thumb-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 10px;
+            width: 100%;
+        }
+
+        .comp-bar {
+            height: 8px;
+            border-radius: 3px;
+            background: rgba(67,112,255,0.5);
+        }
+
+        .comp-bar.accent { background: rgba(68,204,22,0.6); }
+        .comp-bar.warm { background: rgba(255,153,0,0.6); width: 70%; }
+        .comp-bar.short { width: 55%; }
+
+        .comp-match-dot {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(68,204,22,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comp-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+
+        .comp-type {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .comp-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .comp-match-pct {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .comp-add-btn {
+            width: 26px;
+            height: 26px;
+            background: #eef3ff;
+            border: none;
+            border-radius: 6px;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .comp-add-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .comp-add-btn.added {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        /* ============= AI REASON BLOCK ============= */
+        .ai-reason-block {
+            background: white;
+            border: 1.5px solid #e0e8ff;
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+        }
+
+        .ai-reason-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .ai-reason-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .ai-reason-keywords {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ai-keyword {
+            font-size: 12px;
+            font-weight: 600;
+            background: #eef3ff;
+            color: var(--primary);
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid #c7d7ff;
+        }
+
+        /* ============= SIDEBAR ============= */
+        .sidebar {
+            background: white;
+            border-left: 1.5px solid var(--border);
+            padding: 24px 20px;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 28px;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            margin-bottom: 12px;
+        }
+
+        /* Selected Set */
+        .selected-set {
+            background: #f8fbff;
+            border: 1.5px solid #dde8ff;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+        }
+
+        .selected-set-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .selected-set-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .selected-badge {
+            font-size: 10px;
+            font-weight: 700;
+            background: #eef3ff;
+            color: var(--primary);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .selected-items {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .selected-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .selected-item-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-blue { background: var(--primary); }
+        .dot-green { background: var(--accent-green); }
+        .dot-orange { background: var(--accent-orange); }
+
+        .selected-item-remove {
+            margin-left: auto;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+        .selected-item-remove:hover { color: #ef4444; }
+
+        .export-btn-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+        }
+
+        .export-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .export-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px var(--primary-glow);
+        }
+
+        .export-secondary {
+            background: #f4f7ff;
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border);
+        }
+
+        .export-secondary:hover {
+            background: #eef3ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Refine Prompt */
+        .refine-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-primary);
+            outline: none;
+            resize: none;
+            min-height: 72px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .refine-input:focus {
+            border-color: var(--primary);
+        }
+
+        .refine-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px;
+            background: #eef3ff;
+            border: 1.5px solid #c7d7ff;
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .refine-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Filter */
+        .filter-group {
+            margin-bottom: 14px;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .filter-pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #f4f7ff;
+            border: 1.5px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-pill:hover,
+        .filter-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Related Prompts */
+        .related-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .related-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 11px;
+            background: #f8fbff;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .related-item:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #eef3ff;
+        }
+
+        /* ============= LOADING STATE ============= */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.95);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .loading-brain {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #6e8fff);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: breathe 2s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--primary-glow); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 16px transparent; }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .loading-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .loading-progress {
+            width: 280px;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #a78bfa);
+            border-radius: 2px;
+            animation: progress 2.2s ease-out forwards;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            60% { width: 75%; }
+            100% { width: 100%; }
+        }
+
+        .loading-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .loading-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .loading-step.done {
+            color: var(--accent-green);
+        }
+
+        .loading-step.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .step-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e2e8f0;
+        }
+
+        .loading-step.done .step-dot { background: var(--accent-green); }
+        .loading-step.active .step-dot {
+            background: var(--primary);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.4); }
+        }
+
+        /* ============= RESPONSIVE ============= */
+        @media (max-width: 1200px) {
+            .page-layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .template-rec-grid { grid-template-columns: repeat(2, 1fr); }
+            .comp-rec-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .template-rec-grid { grid-template-columns: 1fr; }
+            .comp-rec-grid { grid-template-columns: repeat(2, 1fr); }
+            .ai-analysis-stats { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ========== LOADING OVERLAY ========== -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-brain">
+        <svg width="36" height="36" fill="none" viewBox="0 0 24 24">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </div>
+    <div>
+        <div class="loading-text">AI가 최적 조합을 분석 중...</div>
+        <div class="loading-sub">789개 컴포넌트 중 매칭 항목을 탐색합니다</div>
+    </div>
+    <div class="loading-progress">
+        <div class="loading-bar"></div>
+    </div>
+    <div class="loading-steps">
+        <div class="loading-step done" id="step1"><span class="step-dot"></span> 프롬프트 의도 분석 완료</div>
+        <div class="loading-step done" id="step2"><span class="step-dot"></span> 도메인 분류 완료 (전력)</div>
+        <div class="loading-step active" id="step3"><span class="step-dot"></span> 컴포넌트 매칭 계산 중...</div>
+        <div class="loading-step" id="step4"><span class="step-dot"></span> 템플릿 조합 생성</div>
+        <div class="loading-step" id="step5"><span class="step-dot"></span> 추천 결과 정렬</div>
+    </div>
+</div>
+
+<!-- ========== HEADER ========== -->
+<header class="header">
+    <div class="header-container">
+        <a href="index.html" class="logo">
+            <div class="logo-icon">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <span class="logo-text">DT<span>.AI</span></span>
+            <span class="logo-badge">STUDIO</span>
+        </a>
+
+        <div class="header-center">
+            <div class="header-prompt-bar" onclick="window.location.href='index.html'">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#4370ff" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <span class="header-prompt-text">데이터센터 전력 현황을 한눈에 볼 수 있는 대시보드 메인 화면, UPS와 분전반 상태 포함</span>
+                <span class="prompt-edit-btn">수정</span>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <button class="btn-sm btn-outline-sm">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                히스토리
+            </button>
+            <button class="btn-sm btn-primary-sm">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                내보내기
+            </button>
+            <div class="avatar">R</div>
+        </div>
+    </div>
+</header>
+
+<!-- ========== PAGE LAYOUT ========== -->
+<div class="page-layout">
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <!-- AI Analysis Header -->
+        <div class="ai-analysis-bar">
+            <div class="ai-thinking-icon">
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <path d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" stroke="rgba(150,190,255,0.9)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="ai-analysis-content">
+                <div class="ai-analysis-label">AI가 분석한 프롬프트</div>
+                <div class="ai-analysis-prompt">"데이터센터 전력 현황을 한눈에 볼 수 있는 대시보드 메인 화면, UPS와 분전반 상태 포함"</div>
+                <div class="ai-analysis-tags">
+                    <span class="ai-tag ai-tag-blue">🔌 전력 도메인</span>
+                    <span class="ai-tag ai-tag-green">🖥️ 풀 대시보드</span>
+                    <span class="ai-tag ai-tag-blue">UPS</span>
+                    <span class="ai-tag ai-tag-blue">분전반</span>
+                    <span class="ai-tag ai-tag-green">실시간 모니터링</span>
+                    <span class="ai-tag ai-tag-orange">통합 뷰</span>
+                </div>
+            </div>
+            <div class="ai-analysis-stats">
+                <div class="ai-stat-box">
+                    <div class="ai-stat-box-num">3</div>
+                    <div class="ai-stat-box-label">추천 템플릿</div>
+                </div>
+                <div class="ai-divider"></div>
+                <div class="ai-stat-box">
+                    <div class="ai-stat-box-num">12</div>
+                    <div class="ai-stat-box-label">매칭 컴포넌트</div>
+                </div>
+                <div class="ai-divider"></div>
+                <div class="ai-stat-box">
+                    <div class="ai-stat-box-num" style="color:#44cc16;">96%</div>
+                    <div class="ai-stat-box-label">최고 매칭도</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Tabs -->
+        <div class="result-tabs">
+            <div class="result-tab active">
+                🎨 템플릿 추천 <span class="tab-count">3</span>
+            </div>
+            <div class="result-tab">
+                🧩 컴포넌트 <span class="tab-count">12</span>
+            </div>
+            <div class="result-tab">
+                📐 레이아웃 <span class="tab-count">5</span>
+            </div>
+        </div>
+
+        <!-- AI Reason Block -->
+        <div class="ai-reason-block">
+            <div class="ai-reason-title">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                AI 분석 근거
+            </div>
+            <div class="ai-reason-text">
+                입력하신 프롬프트에서 <strong>전력 도메인 + 통합 대시보드 + UPS/분전반 복합 모니터링</strong> 키워드를 감지했습니다.
+                학습된 247개의 전력 관련 컴포넌트와 48개의 대시보드 템플릿 패턴 중 가장 높은 구조적 유사성을 가진 조합을 우선 추천했습니다.
+                실시간성과 '한눈에 보기' 요구가 명확하여 멀티 위젯 그리드 레이아웃 위주로 정렬했습니다.
+            </div>
+            <div class="ai-reason-keywords">
+                <span class="ai-keyword">전력 모니터링</span>
+                <span class="ai-keyword">UPS 대시보드</span>
+                <span class="ai-keyword">분전반 상태</span>
+                <span class="ai-keyword">실시간 통합뷰</span>
+                <span class="ai-keyword">멀티 위젯 그리드</span>
+            </div>
+        </div>
+
+        <!-- Template Recommendations -->
+        <div class="result-section">
+            <div class="result-section-header">
+                <div class="result-section-title">
+                    🎨 추천 템플릿
+                    <span class="result-section-sub">AI가 선별한 최적 템플릿 조합</span>
+                </div>
+                <a href="#" class="see-all-link">전체 보기 →</a>
+            </div>
+
+            <div class="template-rec-grid">
+                <!-- 1st -->
+                <div class="template-rec-card top-pick">
+                    <div class="rec-preview">
+                        <div class="rec-preview-grid">
+                            <div class="rec-block span2" style="height:20px;"></div>
+                            <div class="rec-block accent" style="height:44px;"></div>
+                            <div class="rec-block warm" style="height:44px;"></div>
+                            <div class="rec-block" style="height:36px;"></div>
+                            <div class="rec-block light" style="height:36px;"></div>
+                        </div>
+                        <div class="match-badge match-high">✓ 96% 매칭</div>
+                        <div class="top-badge">TOP PICK</div>
+                    </div>
+                    <div class="rec-body">
+                        <div class="rec-domain-tags">
+                            <span class="rec-tag rt-blue">전력</span>
+                            <span class="rec-tag rt-green">풀 대시보드</span>
+                            <span class="rec-tag rt-gray">실시간</span>
+                        </div>
+                        <div class="rec-name">전력 통합 관제 대시보드 v2</div>
+                        <div class="rec-why">
+                            <strong>UPS · 분전반 · 발전기</strong>를 한 화면에 통합. 요청하신 조건과 레이아웃 구조가 가장 일치합니다.
+                        </div>
+                        <div class="rec-components">
+                            <span class="rec-comp-chip">UPS 상태카드</span>
+                            <span class="rec-comp-chip">부하율 게이지</span>
+                            <span class="rec-comp-chip">배터리 바</span>
+                            <span class="rec-comp-chip">분전반 그리드</span>
+                            <span class="rec-comp-chip">+6개</span>
+                        </div>
+                    </div>
+                    <div class="rec-footer">
+                        <span class="rec-comp-count">총 10개 컴포넌트 포함</span>
+                        <div class="rec-actions">
+                            <button class="action-btn action-secondary">미리보기</button>
+                            <button class="action-btn action-primary">이 템플릿 선택 →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2nd -->
+                <div class="template-rec-card">
+                    <div class="rec-preview">
+                        <div class="rec-preview-grid">
+                            <div class="rec-block" style="height:30px;"></div>
+                            <div class="rec-block accent" style="height:30px;"></div>
+                            <div class="rec-block span2 warm" style="height:28px;"></div>
+                            <div class="rec-block light" style="height:36px;"></div>
+                            <div class="rec-block" style="height:36px;"></div>
+                        </div>
+                        <div class="match-badge match-good">✓ 89% 매칭</div>
+                    </div>
+                    <div class="rec-body">
+                        <div class="rec-domain-tags">
+                            <span class="rec-tag rt-blue">전력</span>
+                            <span class="rec-tag rt-orange">섹션형</span>
+                            <span class="rec-tag rt-gray">비교분석</span>
+                        </div>
+                        <div class="rec-name">UPS 멀티존 모니터링 패널</div>
+                        <div class="rec-why">
+                            <strong>구역별 UPS 상태</strong>를 비교 표시하는 패널형 레이아웃. 다중 UPS 환경에 최적화.
+                        </div>
+                        <div class="rec-components">
+                            <span class="rec-comp-chip">멀티존 그리드</span>
+                            <span class="rec-comp-chip">UPS 카드</span>
+                            <span class="rec-comp-chip">트렌드 차트</span>
+                            <span class="rec-comp-chip">+4개</span>
+                        </div>
+                    </div>
+                    <div class="rec-footer">
+                        <span class="rec-comp-count">총 7개 컴포넌트 포함</span>
+                        <div class="rec-actions">
+                            <button class="action-btn action-secondary">미리보기</button>
+                            <button class="action-btn action-primary">선택 →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3rd -->
+                <div class="template-rec-card">
+                    <div class="rec-preview">
+                        <div class="rec-preview-grid">
+                            <div class="rec-block accent" style="height:50px;"></div>
+                            <div class="rec-block" style="height:24px;"></div>
+                            <div class="rec-block warm" style="height:24px;"></div>
+                            <div class="rec-block span2 light" style="height:30px;"></div>
+                        </div>
+                        <div class="match-badge match-mid">✓ 82% 매칭</div>
+                    </div>
+                    <div class="rec-body">
+                        <div class="rec-domain-tags">
+                            <span class="rec-tag rt-blue">전력</span>
+                            <span class="rec-tag rt-green">분전반 특화</span>
+                        </div>
+                        <div class="rec-name">분전반 계통도 + 상태 대시보드</div>
+                        <div class="rec-why">
+                            <strong>분전반 계통 구조</strong>를 시각화하고 각 차단기 상태를 실시간으로 표시합니다.
+                        </div>
+                        <div class="rec-components">
+                            <span class="rec-comp-chip">계통도 뷰어</span>
+                            <span class="rec-comp-chip">차단기 그리드</span>
+                            <span class="rec-comp-chip">전류/전압 바</span>
+                            <span class="rec-comp-chip">+3개</span>
+                        </div>
+                    </div>
+                    <div class="rec-footer">
+                        <span class="rec-comp-count">총 6개 컴포넌트 포함</span>
+                        <div class="rec-actions">
+                            <button class="action-btn action-secondary">미리보기</button>
+                            <button class="action-btn action-primary">선택 →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Component Recommendations -->
+        <div class="result-section">
+            <div class="result-section-header">
+                <div class="result-section-title">
+                    🧩 추천 컴포넌트
+                    <span class="result-section-sub">개별 선택하여 직접 조합 가능</span>
+                </div>
+                <a href="#" class="see-all-link">전체 12개 보기 →</a>
+            </div>
+
+            <div class="comp-rec-grid">
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar accent" style="width:100%"></div>
+                            <div class="comp-bar" style="width:75%"></div>
+                            <div class="comp-bar warm" style="width:60%"></div>
+                        </div>
+                        <div class="comp-match-dot">
+                            <svg width="10" height="10" fill="white" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="comp-name">UPS 배터리 잔량 카드</div>
+                    <div class="comp-type">상태 위젯 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 96% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar" style="width:100%"></div>
+                            <div class="comp-bar accent" style="width:85%"></div>
+                            <div class="comp-bar" style="width:50%"></div>
+                        </div>
+                        <div class="comp-match-dot">
+                            <svg width="10" height="10" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="comp-name">전력 부하율 게이지</div>
+                    <div class="comp-type">게이지 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 94% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar warm" style="width:100%"></div>
+                            <div class="comp-bar warm" style="width:70%"></div>
+                            <div class="comp-bar" style="width:90%"></div>
+                        </div>
+                        <div class="comp-match-dot">
+                            <svg width="10" height="10" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="comp-name">분전반 상태 그리드</div>
+                    <div class="comp-type">그리드 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 91% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar" style="width:100%; height:30px; border-radius:4px;"></div>
+                            <div class="comp-bar accent" style="width:40%; height:8px;"></div>
+                        </div>
+                        <div class="comp-match-dot">
+                            <svg width="10" height="10" fill="none" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+                        </div>
+                    </div>
+                    <div class="comp-name">전력 트렌드 라인차트</div>
+                    <div class="comp-type">차트 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 88% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;">
+                                <div class="comp-bar" style="height:28px;"></div>
+                                <div class="comp-bar accent" style="height:28px;"></div>
+                                <div class="comp-bar warm" style="height:28px;"></div>
+                                <div class="comp-bar" style="height:28px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="comp-name">전력 KPI 요약 카드 4종</div>
+                    <div class="comp-type">KPI 카드 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 85% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar warm" style="width:100%; height:12px;"></div>
+                            <div class="comp-bar" style="width:80%; height:8px;"></div>
+                            <div class="comp-bar" style="width:60%; height:8px;"></div>
+                            <div class="comp-bar accent" style="width:40%; height:8px;"></div>
+                        </div>
+                    </div>
+                    <div class="comp-name">알람 상태 리스트</div>
+                    <div class="comp-type">알람 · 공통</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 83% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div style="width:48px;height:48px;background:rgba(68,204,22,0.5);border-radius:50%;margin:0 auto;"></div>
+                        </div>
+                    </div>
+                    <div class="comp-name">UPS 상태 도넛 차트</div>
+                    <div class="comp-type">차트 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 80% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+
+                <div class="comp-rec-card">
+                    <div class="comp-preview-thumb">
+                        <div class="comp-thumb-inner">
+                            <div class="comp-bar" style="width:100%; height:8px;"></div>
+                            <div class="comp-bar accent" style="width:100%; height:8px;"></div>
+                            <div class="comp-bar warm" style="width:100%; height:8px;"></div>
+                            <div class="comp-bar" style="width:100%; height:8px;"></div>
+                        </div>
+                    </div>
+                    <div class="comp-name">전력 시계열 이벤트 로그</div>
+                    <div class="comp-type">로그 · 전력</div>
+                    <div class="comp-bottom">
+                        <span class="comp-match-pct">● 78% 매칭</span>
+                        <button class="comp-add-btn" onclick="toggleAdd(this)">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-content -->
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- Selected Set -->
+        <div class="sidebar-section">
+            <div class="sidebar-title">내 선택 구성</div>
+            <div class="selected-set">
+                <div class="selected-set-header">
+                    <span class="selected-set-name">전력 통합 대시보드</span>
+                    <span class="selected-badge">2 선택됨</span>
+                </div>
+                <div class="selected-items">
+                    <div class="selected-item">
+                        <span class="selected-item-dot dot-blue"></span>
+                        전력 통합 관제 템플릿 v2
+                        <span class="selected-item-remove">×</span>
+                    </div>
+                    <div class="selected-item">
+                        <span class="selected-item-dot dot-green"></span>
+                        UPS 배터리 잔량 카드
+                        <span class="selected-item-remove">×</span>
+                    </div>
+                </div>
+            </div>
+            <div class="export-btn-wrap">
+                <button class="export-btn export-primary">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    선택 항목 내보내기
+                </button>
+                <button class="export-btn export-secondary">
+                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                    링크로 공유
+                </button>
+            </div>
+        </div>
+
+        <!-- Refine Prompt -->
+        <div class="sidebar-section">
+            <div class="sidebar-title">추가 요청 · 수정</div>
+            <textarea class="refine-input" placeholder="예: 다크모드로 변경해줘&#10;또는: 에너지 효율 차트도 추가해줘"></textarea>
+            <button class="refine-btn" onclick="window.location.href='ai-result.html'">
+                ✦ AI에게 다시 요청
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="sidebar-section">
+            <div class="sidebar-title">결과 필터</div>
+            <div class="filter-group">
+                <div class="filter-label">출력 형태</div>
+                <div class="filter-pills">
+                    <span class="filter-pill active">전체</span>
+                    <span class="filter-pill">템플릿</span>
+                    <span class="filter-pill">위젯</span>
+                    <span class="filter-pill">레이아웃</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <div class="filter-label">도메인</div>
+                <div class="filter-pills">
+                    <span class="filter-pill active">전력</span>
+                    <span class="filter-pill">HVAC</span>
+                    <span class="filter-pill">보안</span>
+                    <span class="filter-pill">전체</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <div class="filter-label">모드</div>
+                <div class="filter-pills">
+                    <span class="filter-pill active">라이트</span>
+                    <span class="filter-pill">다크</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Prompts -->
+        <div class="sidebar-section">
+            <div class="sidebar-title">이런 것도 찾으시나요?</div>
+            <div class="related-list">
+                <div class="related-item" onclick="window.location.href='ai-result.html'">
+                    ⚡ UPS 단독 모니터링 대시보드
+                </div>
+                <div class="related-item" onclick="window.location.href='ai-result.html'">
+                    📊 전력 소비 분석 리포트 화면
+                </div>
+                <div class="related-item" onclick="window.location.href='ai-result.html'">
+                    🔔 전력 알람·이벤트 로그 패널
+                </div>
+                <div class="related-item" onclick="window.location.href='ai-result.html'">
+                    🖥️ 전력+HVAC 통합 대시보드
+                </div>
+            </div>
+        </div>
+
+    </aside>
+</div><!-- /page-layout -->
+
+<script>
+    // Loading animation
+    setTimeout(() => {
+        const s3 = document.getElementById('step3');
+        s3.classList.remove('active'); s3.classList.add('done');
+        const s4 = document.getElementById('step4');
+        s4.classList.add('active');
+    }, 900);
+
+    setTimeout(() => {
+        const s4 = document.getElementById('step4');
+        s4.classList.remove('active'); s4.classList.add('done');
+        const s5 = document.getElementById('step5');
+        s5.classList.add('active');
+    }, 1600);
+
+    setTimeout(() => {
+        const s5 = document.getElementById('step5');
+        s5.classList.remove('active'); s5.classList.add('done');
+    }, 2100);
+
+    setTimeout(() => {
+        document.getElementById('loadingOverlay').style.opacity = '0';
+        document.getElementById('loadingOverlay').style.transition = 'opacity 0.4s';
+        setTimeout(() => {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }, 400);
+    }, 2400);
+
+    // Add/Remove component
+    function toggleAdd(btn) {
+        if (btn.classList.contains('added')) {
+            btn.classList.remove('added');
+            btn.textContent = '+';
+        } else {
+            btn.classList.add('added');
+            btn.textContent = '✓';
+        }
+    }
+
+    // Tab switching
+    document.querySelectorAll('.result-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+
+    // Filter pills
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+        pill.addEventListener('click', function() {
+            const group = this.closest('.filter-pills');
+            group.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>

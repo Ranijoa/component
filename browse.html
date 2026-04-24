@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>컴포넌트 탐색 — WEMB UI Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #4370ff; --purple: #7c3aed; --cyan: #06b6d4; --mint: #44cc16; --orange: #ff9900;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border: #e2e8f0; --bg: #f8fafc; --sidebar-w: 248px;
+  --card-bg: #eef1f8;
+}
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--text-primary); }
+.nav-logo .badge { font-size:10px; font-weight:700; background:linear-gradient(135deg,var(--purple),var(--primary)); color:white; padding:2px 8px; border-radius:20px; }
+.nav-links { display:flex; gap:4px; list-style:none; }
+.nav-links a { font-size:14px; font-weight:500; color:var(--text-secondary); text-decoration:none; padding:6px 14px; border-radius:8px; transition:all 0.2s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(67,112,255,0.08); color:var(--primary); }
+.nav-right { display:flex; align-items:center; gap:10px; }
+.btn-ai {
+  display:flex; align-items:center; gap:6px;
+  font-size:13px; font-weight:700; font-family:'Noto Sans KR',sans-serif;
+  color:white; background:linear-gradient(135deg,var(--primary),var(--purple));
+  border:none; border-radius:10px; padding:7px 16px; cursor:pointer; text-decoration:none;
+  transition:all 0.2s;
+}
+.btn-ai:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(67,112,255,0.4); }
+
+/* LAYOUT */
+.layout { display:flex; padding-top:60px; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: white;
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 60px; left: 0; bottom: 0;
+  overflow-y: auto;
+  padding: 20px 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.filter-section { padding: 0 16px 16px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.filter-section:last-child { border-bottom: none; }
+.filter-title {
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  letter-spacing: 0.8px; text-transform: uppercase;
+  padding: 14px 2px 10px;
+}
+.filter-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 10px; border-radius: 8px; cursor: pointer;
+  font-size: 13px; color: var(--text-secondary); font-weight: 500;
+  transition: all 0.15s; margin-bottom: 2px;
+}
+.filter-item:hover { background: var(--bg); color: var(--text-primary); }
+.filter-item.active { background: rgba(67,112,255,0.08); color: var(--primary); font-weight: 600; }
+.filter-count {
+  font-size: 11px; color: var(--text-muted); background: var(--bg);
+  padding: 1px 7px; border-radius: 10px; font-weight: 600; flex-shrink: 0;
+}
+.filter-item.active .filter-count { background: rgba(67,112,255,0.12); color: var(--primary); }
+
+/* SUB FILTER (2D/3D under 개별 컴포넌트) */
+.sub-filter {
+  margin: 4px 0 2px 10px;
+  border-left: 2px solid var(--border);
+  padding-left: 8px;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+  max-height: 0;
+}
+.sub-filter.open { max-height: 120px; }
+.filter-item.sub {
+  font-size: 12px; padding: 6px 10px;
+}
+
+/* SOLUTION DOT */
+.sol-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle; flex-shrink:0; }
+
+/* MAIN CONTENT */
+.content { margin-left: var(--sidebar-w); flex:1; padding: 24px; }
+
+/* SEARCH & TOOLBAR */
+.toolbar { display:flex; gap:12px; align-items:center; margin-bottom:20px; flex-wrap:wrap; }
+.search-field {
+  display:flex; align-items:center; gap:10px;
+  background:white; border:1.5px solid var(--border); border-radius:12px;
+  padding:0 16px; height:44px; flex:1; min-width:200px; max-width:420px;
+  transition:all 0.2s;
+}
+.search-field:focus-within { border-color:var(--primary); box-shadow:0 0 0 3px rgba(67,112,255,0.08); }
+.search-field input { border:none; outline:none; font-size:14px; font-family:'Noto Sans KR',sans-serif; flex:1; color:var(--text-primary); background:transparent; }
+.search-field input::placeholder { color:var(--text-muted); }
+.sort-select {
+  height:44px; padding:0 12px; font-size:13px; font-family:'Noto Sans KR',sans-serif;
+  color:var(--text-secondary); background:white; border:1.5px solid var(--border);
+  border-radius:12px; cursor:pointer; outline:none;
+}
+.results-badge { display:flex; align-items:baseline; gap:4px; margin-left:auto; }
+.results-num {
+  font-size:26px; font-weight:800; line-height:1;
+  background:linear-gradient(135deg,var(--primary),var(--purple));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.results-unit { font-size:13px; font-weight:600; color:var(--text-muted); }
+
+/* ACTIVE FILTER CHIPS */
+.active-filters { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px; align-items:center; min-height:28px; }
+.active-filter {
+  display:flex; align-items:center; gap:5px;
+  font-size:12px; font-weight:600; color:var(--primary);
+  background:rgba(67,112,255,0.08); border:1px solid rgba(67,112,255,0.2);
+  padding:4px 10px; border-radius:20px; cursor:pointer;
+}
+.active-filter:hover { background:rgba(67,112,255,0.14); }
+.active-filter .x { font-size:14px; line-height:1; }
+
+/* GRID */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; }
+
+/* CARD */
+.card {
+  background:white; border:1.5px solid var(--border); border-radius:18px;
+  overflow:hidden; cursor:pointer; transition:all 0.25s; text-decoration:none; color:inherit;
+  display:flex; flex-direction:column;
+}
+.card:hover { transform:translateY(-4px); box-shadow:0 12px 40px rgba(0,0,0,0.1); border-color:rgba(67,112,255,0.25); }
+
+/* CARD PREVIEW – 통일된 회색 배경 */
+.card-preview {
+  width:100%; aspect-ratio:16/10;
+  background: var(--card-bg);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.card-preview .emoji-icon { font-size:36px; }
+.card-preview .preview-label {
+  position:absolute; bottom:8px; right:8px;
+  font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; color:white;
+}
+
+/* 실제 이미지 프리뷰 (3D 컴포넌트 - contain) */
+.card-img-contain {
+  width:100%; aspect-ratio:4/3;
+  background: var(--card-bg);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.card-img-contain img {
+  width:70%; height:70%; object-fit:contain;
+  display:block; transition:transform 0.3s ease;
+}
+.card:hover .card-img-contain img { transform:scale(1.06); }
+
+/* 실제 이미지 프리뷰 (템플릿/배경 - cover) */
+.card-img-cover {
+  width:100%; aspect-ratio:16/9;
+  background: var(--card-bg);
+  position:relative; overflow:hidden;
+}
+.card-img-cover img {
+  width:100%; height:100%; object-fit:cover;
+  display:block; transition:transform 0.3s ease;
+}
+.card:hover .card-img-cover img { transform:scale(1.04); }
+
+/* 2D 배경 이미지 (cover, 16/10) */
+.card-img-bg {
+  width:100%; aspect-ratio:16/10;
+  background: var(--card-bg);
+  position:relative; overflow:hidden;
+}
+.card-img-bg img {
+  width:100%; height:100%; object-fit:cover;
+  display:block; transition:transform 0.3s ease;
+}
+.card:hover .card-img-bg img { transform:scale(1.04); }
+
+.preview-label {
+  position:absolute; bottom:8px; right:8px;
+  font-size:10px; font-weight:700; padding:2px 7px; border-radius:6px; color:white;
+}
+.tag-3d { background:rgba(124,58,237,0.8); }
+.tag-tmpl { background:rgba(6,182,212,0.8); }
+
+.card-body { padding:14px 16px 16px; flex:1; display:flex; flex-direction:column; gap:6px; }
+.card-name { font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.35; }
+.card-meta { font-size:12px; color:var(--text-muted); display:flex; align-items:center; }
+.card-tags { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; }
+.card-tag {
+  font-size:11px; font-weight:600; padding:2px 8px; border-radius:6px;
+  background:var(--bg); color:var(--text-secondary); border:1px solid var(--border);
+}
+
+/* EMPTY STATE */
+.empty { text-align:center; padding:80px 20px; color:var(--text-muted); }
+.empty .icon { font-size:48px; margin-bottom:16px; }
+.empty h3 { font-size:18px; font-weight:600; color:var(--text-secondary); margin-bottom:8px; }
+
+/* LANGUAGE */
+.t-ko,.t-en{display:inline;}
+[data-lang="ko"] .t-en{display:none;}
+[data-lang="en"] .t-ko{display:none;}
+.lang-toggle{display:flex;align-items:center;background:rgba(241,245,249,0.9);border:1px solid var(--border);border-radius:20px;padding:3px;gap:1px;margin-left:8px;}
+.lang-btn{font-size:12px;font-weight:700;letter-spacing:0.5px;padding:4px 12px;border-radius:15px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all 0.2s;font-family:inherit;}
+.lang-btn.active{background:white;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.nav-logo img{height:21px;display:block;}
+.nav-divider{width:1px;height:18px;background:var(--border);}
+.nav-tagline{font-size:13px;font-weight:500;color:var(--text-muted);white-space:nowrap;}
+
+/* SIDEBAR 2-TAB */
+.sidebar-tabs {
+  display:flex; gap:0;
+  padding: 10px 10px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.sidebar-tab {
+  flex:1; padding:8px 4px;
+  font-size:11px; font-weight:700; text-align:center;
+  cursor:pointer; border:none; background:transparent;
+  color:var(--text-muted); font-family:inherit;
+  border-bottom:2px solid transparent; margin-bottom:-1px;
+  transition:all 0.2s; line-height:1.3;
+}
+.sidebar-tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+.tab-panel { display:none; }
+.tab-panel.active { display:block; }
+
+/* LAYER ITEMS */
+.layer-badge {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border-radius:5px;
+  font-size:9px; font-weight:800; color:white;
+  margin-right:7px; flex-shrink:0; letter-spacing:0;
+}
+.filter-item.layer-item { align-items:center; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="wemb%20identity/wemb_ci.svg" alt="WEMB">
+    <div class="nav-divider"></div>
+    <span class="nav-tagline"><span class="t-ko">AI 기반 디지털 트윈 UI 라이브러리</span><span class="t-en">AI-Powered Digital Twin UI Library</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="t-ko">홈</span><span class="t-en">Home</span></a></li>
+    <li><a href="browse.html?type=template" id="navTemplate"><span class="t-ko">템플릿 탐색</span><span class="t-en">Templates</span></a></li>
+    <li><a href="browse.html" class="active" id="navBrowse"><span class="t-ko">컴포넌트 탐색</span><span class="t-en">Components</span></a></li>
+    <li><a href="generator.html"><span class="t-ko">AI 생성기</span><span class="t-en">AI Generator</span></a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="generator.html" class="btn-ai">✦ <span class="t-ko">AI 생성기</span><span class="t-en">AI Generator</span></a>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnKo" onclick="setLang('ko')">KO</button>
+      <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- ── 탭 스위처 ── -->
+    <div class="sidebar-tabs">
+      <button class="sidebar-tab active" id="tabSol" onclick="setFilterTab('solution')">
+        <span class="t-ko">솔루션 기준</span><span class="t-en">By Solution</span>
+      </button>
+      <button class="sidebar-tab" id="tabLayer" onclick="setFilterTab('layer')">
+        <span class="t-ko">UI 레이어 기준</span><span class="t-en">By UI Layer</span>
+      </button>
+    </div>
+
+    <!-- ── 유형 (공통 – 항상 표시) ── -->
+    <div class="filter-section" style="padding-top:6px;">
+      <div class="filter-title"><span class="t-ko">유형</span><span class="t-en">Type</span></div>
+      <div class="filter-item active" id="type-all" onclick="setTypeGroup(this,'all')"><span class="t-ko">전체</span><span class="t-en">All</span><span class="filter-count" id="cnt-all">0</span></div>
+      <div class="filter-item" id="type-template" onclick="setTypeGroup(this,'template')"><span class="t-ko">템플릿 (레퍼런스)</span><span class="t-en">Templates</span><span class="filter-count" id="cnt-tmpl">0</span></div>
+      <div class="filter-item" id="type-component" onclick="setTypeGroup(this,'component')"><span class="t-ko">개별 컴포넌트</span><span class="t-en">Components</span><span class="filter-count" id="cnt-comp">0</span></div>
+      <!-- 2D / 3D 서브필터 -->
+      <div class="sub-filter" id="dim-sub">
+        <div class="filter-item sub active" id="dim-all" onclick="setDim(this,'all')"><span class="t-ko">전체</span><span class="t-en">All</span><span class="filter-count" id="cnt-dim-all">0</span></div>
+        <div class="filter-item sub" id="dim-2d" onclick="setDim(this,'2d')">2D<span class="filter-count" id="cnt-dim-2d">0</span></div>
+        <div class="filter-item sub" id="dim-3d" onclick="setDim(this,'3d')">3D<span class="filter-count" id="cnt-dim-3d">0</span></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════ -->
+    <!-- Tab A: 솔루션 기준 패널        -->
+    <!-- ══════════════════════════════ -->
+    <div class="tab-panel active" id="panel-solution">
+
+      <!-- 솔루션 -->
+      <div class="filter-section">
+        <div class="filter-title"><span class="t-ko">솔루션</span><span class="t-en">Solution</span></div>
+        <div class="filter-item active" onclick="setSolution(this,'all')"><span><span class="t-ko">전체 솔루션</span><span class="t-en">All Solutions</span></span><span class="filter-count" id="sol-cnt-all">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'ibsilon')"><span><span class="sol-dot" style="background:#4370ff"></span>IBSILON 데이터센터</span><span class="filter-count" id="sol-cnt-ibsilon">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'ecobit')"><span><span class="sol-dot" style="background:#44cc16"></span>eCOBIT 에너지</span><span class="filter-count" id="sol-cnt-ecobit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'rebit')"><span><span class="sol-dot" style="background:#06b6d4"></span>REBIT 환경</span><span class="filter-count" id="sol-cnt-rebit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'sabit')"><span><span class="sol-dot" style="background:#f43f5e"></span>SABIT 재난안전</span><span class="filter-count" id="sol-cnt-sabit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'lobit')"><span><span class="sol-dot" style="background:#ff9900"></span>LOBIT 물류</span><span class="filter-count" id="sol-cnt-lobit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'equbit')"><span><span class="sol-dot" style="background:#8b5cf6"></span>EQUBIT 설비관리</span><span class="filter-count" id="sol-cnt-equbit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'secubit')"><span><span class="sol-dot" style="background:#0f172a"></span>SECUBIT 물리보안</span><span class="filter-count" id="sol-cnt-secubit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'epnid')"><span><span class="sol-dot" style="background:#f59e0b"></span>EPnID 엔지니어링</span><span class="filter-count" id="sol-cnt-epnid">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'tobit')"><span><span class="sol-dot" style="background:#10b981"></span>TOBIT 인프라</span><span class="filter-count" id="sol-cnt-tobit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'bizbit')"><span><span class="sol-dot" style="background:#3b82f6"></span>BIZBIT 비즈니스</span><span class="filter-count" id="sol-cnt-bizbit">0</span></div>
+        <div class="filter-item" onclick="setSolution(this,'common')"><span><span class="sol-dot" style="background:#94a3b8"></span><span class="t-ko">공통</span><span class="t-en">Common</span></span><span class="filter-count" id="sol-cnt-common">0</span></div>
+      </div>
+
+      <!-- 카테고리 (상세) -->
+      <div class="filter-section">
+        <div class="filter-title"><span class="t-ko">카테고리</span><span class="t-en">Category</span></div>
+        <div class="filter-item active" onclick="setCategory(this,'all')"><span class="t-ko">전체</span><span class="t-en">All</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="bg2d" onclick="setCategory(this,'bg2d')"><span class="t-ko">2D 배경</span><span class="t-en">2D Background</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="sym2d" onclick="setCategory(this,'sym2d')"><span class="t-ko">2D 심볼</span><span class="t-en">2D Symbol</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="gnb" onclick="setCategory(this,'gnb')"><span class="t-ko">GNB / 네비게이션</span><span class="t-en">GNB / Nav</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="panel" onclick="setCategory(this,'panel')"><span class="t-ko">타이틀 / 패널</span><span class="t-en">Title / Panel</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="chart" onclick="setCategory(this,'chart')"><span class="t-ko">차트</span><span class="t-en">Chart</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="grid" onclick="setCategory(this,'grid')"><span class="t-ko">그리드 / 브라우저</span><span class="t-en">Grid / Browser</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="symbol" onclick="setCategory(this,'symbol')"><span class="t-ko">심볼 / 아이콘</span><span class="t-en">Symbol / Icon</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="site" onclick="setCategory(this,'site')"><span class="t-ko">부지 / 건물</span><span class="t-en">Site / Building</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="equipment" onclick="setCategory(this,'equipment')"><span class="t-ko">IT 장비 / 설비</span><span class="t-en">IT Equipment</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="power" onclick="setCategory(this,'power')"><span class="t-ko">전력 / 전기</span><span class="t-en">Power / Electric</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="sensor" onclick="setCategory(this,'sensor')"><span class="t-ko">센서류</span><span class="t-en">Sensors</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="cctv" onclick="setCategory(this,'cctv')"><span class="t-ko">CCTV / 보안</span><span class="t-en">CCTV / Security</span><span class="filter-count"></span></div>
+        <div class="filter-item" data-cat="background" onclick="setCategory(this,'background')"><span class="t-ko">배경</span><span class="t-en">Background</span><span class="filter-count"></span></div>
+      </div>
+    </div><!-- /panel-solution -->
+
+    <!-- ══════════════════════════════ -->
+    <!-- Tab B: UI 레이어 기준 패널     -->
+    <!-- ══════════════════════════════ -->
+    <div class="tab-panel" id="panel-layer">
+      <div class="filter-section">
+        <div class="filter-title"><span class="t-ko">UI 레이어</span><span class="t-en">UI Layer</span></div>
+
+        <div class="filter-item layer-item active" data-layer="all" onclick="setLayer(this,'all')">
+          <span><span class="t-ko">전체 레이어</span><span class="t-en">All Layers</span></span>
+          <span class="filter-count" id="layer-cnt-all">0</span>
+        </div>
+
+        <div class="filter-item layer-item" data-layer="frame" onclick="setLayer(this,'frame')">
+          <span><span class="layer-badge" style="background:#4370ff">F</span><span class="t-ko">Frame — 레이아웃/GNB</span><span class="t-en">Frame — Layout/GNB</span></span>
+          <span class="filter-count" id="layer-cnt-frame">0</span>
+        </div>
+
+        <div class="filter-item layer-item" data-layer="space" onclick="setLayer(this,'space')">
+          <span><span class="layer-badge" style="background:#06b6d4">S</span><span class="t-ko">Space — 배경/공간</span><span class="t-en">Space — BG/Scene</span></span>
+          <span class="filter-count" id="layer-cnt-space">0</span>
+        </div>
+
+        <div class="filter-item layer-item" data-layer="objects" onclick="setLayer(this,'objects')">
+          <span><span class="layer-badge" style="background:#7c3aed">O</span><span class="t-ko">Objects — 3D 오브젝트</span><span class="t-en">Objects — 3D Symbols</span></span>
+          <span class="filter-count" id="layer-cnt-objects">0</span>
+        </div>
+
+        <div class="filter-item layer-item" data-layer="widgets" onclick="setLayer(this,'widgets')">
+          <span><span class="layer-badge" style="background:#44cc16">W</span><span class="t-ko">Widgets — 차트/패널</span><span class="t-en">Widgets — Charts/Panels</span></span>
+          <span class="filter-count" id="layer-cnt-widgets">0</span>
+        </div>
+
+        <div class="filter-item layer-item" data-layer="status" onclick="setLayer(this,'status')">
+          <span><span class="layer-badge" style="background:#ff9900">St</span><span class="t-ko">Status — 상태 심볼</span><span class="t-en">Status — State Symbols</span></span>
+          <span class="filter-count" id="layer-cnt-status">0</span>
+        </div>
+      </div>
+
+      <!-- 레이어 설명 -->
+      <div style="padding:0 16px 16px; font-size:11px; color:var(--text-muted); line-height:1.7;">
+        <span class="t-ko">
+          <b style="color:var(--text-secondary)">F</b> 템플릿·GNB &nbsp;
+          <b style="color:var(--text-secondary)">S</b> 배경·부지 &nbsp;
+          <b style="color:var(--text-secondary)">O</b> 3D 장비 &nbsp;
+          <b style="color:var(--text-secondary)">W</b> 차트·위젯 &nbsp;
+          <b style="color:var(--text-secondary)">St</b> 상태표시
+        </span>
+        <span class="t-en">
+          <b style="color:var(--text-secondary)">F</b> Template·GNB &nbsp;
+          <b style="color:var(--text-secondary)">S</b> BG·Site &nbsp;
+          <b style="color:var(--text-secondary)">O</b> 3D Assets &nbsp;
+          <b style="color:var(--text-secondary)">W</b> Charts·Widgets &nbsp;
+          <b style="color:var(--text-secondary)">St</b> Status
+        </span>
+      </div>
+    </div><!-- /panel-layer -->
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="content">
+    <div class="toolbar">
+      <div class="search-field">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#94a3b8" stroke-width="1.5"/><path d="M10.5 10.5L13.5 13.5" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" placeholder="컴포넌트 검색..." oninput="renderGrid()">
+      </div>
+      <select class="sort-select" onchange="renderGrid()">
+        <option>최신순</option>
+        <option>이름순</option>
+        <option>솔루션순</option>
+      </select>
+      <div class="results-badge">
+        <span class="results-num" id="resultsNum">0</span>
+        <span class="results-unit"><span class="t-ko">개 결과</span><span class="t-en">results</span></span>
+      </div>
+    </div>
+
+    <div class="active-filters" id="activeFilters"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// 1. 컴포넌트 배열 (실제 이미지 데이터만 포함)
+// ────────────────────────────────────────────────
+var components = [];
+
+// ────────────────────────────────────────────────
+// 1-B. 2D 심볼 이미지 데이터
+// ────────────────────────────────────────────────
+var sym2dIdOffset = 9000;
+
+// SY 상태 인디케이터 심볼 (4사이즈 × 5변형 = 20개)
+var sySizes = ['100px','74px','60','40px'];
+var sySizeLabels = {'100px':'100px','74px':'74px','60':'60px','40px':'40px'};
+sySizes.forEach(function(sz) {
+  for (var i = 1; i <= 5; i++) {
+    var idx = i < 10 ? '0' + i : '' + i;
+    var fname;
+    if (sz === '60' && i === 5) {
+      fname = 'SY-60px-05.png';
+    } else if (sz === '60') {
+      fname = 'SY-60-' + idx + '.png';
+    } else {
+      fname = 'SY-' + sz + '-' + idx + '.png';
+    }
+    components.push({
+      id: sym2dIdOffset++,
+      name: 'SY 상태 심볼 ' + sySizeLabels[sz] + ' — ' + idx,
+      sol: '공통',
+      solKey: 'common',
+      solColor: '#475569',
+      dim: '2D',
+      type: 'component',
+      cat: 'sym2d',
+      imgSrc: 'images/2D_symbol/' + fname,
+      imgStyle: 'contain',
+      tags: ['2D심볼','SY심볼','상태표시', sySizeLabels[sz]]
+    });
+  }
+});
+
+// 심각도 배지 심볼 (6개)
+var severityFiles = [
+  { f:'normal.png',   name:'Normal 상태 배지',   tags:['정상','Normal','심각도'] },
+  { f:'major.png',    name:'Major 상태 배지',    tags:['주요','Major','심각도'] },
+  { f:'minor.png',    name:'Minor 상태 배지',    tags:['경미','Minor','심각도'] },
+  { f:'critical.png', name:'Critical 위험 배지', tags:['위험','Critical','심각도'] },
+  { f:'nodata.png',   name:'No Data 배지',       tags:['데이터없음','NoData','심각도'] }
+];
+severityFiles.forEach(function(item) {
+  components.push({
+    id: sym2dIdOffset++,
+    name: item.name,
+    sol: '공통',
+    solKey: 'common',
+    solColor: '#475569',
+    dim: '2D',
+    type: 'component',
+    cat: 'sym2d',
+    imgSrc: 'images/2D_symbol/' + item.f,
+    imgStyle: 'contain',
+    tags: ['2D심볼','배지'].concat(item.tags)
+  });
+});
+
+// 포인터 & 아이콘 & 레이블 심볼 (물류/배송 추적용)
+var pointerFiles = [
+  { f:'pointer_arrive.png',   name:'포인터 — 도착',   tags:['포인터','도착','물류'] },
+  { f:'pointer_start.png',    name:'포인터 — 출발',   tags:['포인터','출발','물류'] },
+  { f:'pointer_delivery.png', name:'포인터 — 배송',   tags:['포인터','배송','물류'] },
+  { f:'pointer_charge.png',   name:'포인터 — 충전',   tags:['포인터','충전','EV'] },
+  { f:'pointer_standby.png',  name:'포인터 — 대기',   tags:['포인터','대기','물류'] },
+  { f:'pointer_error.png',    name:'포인터 — 오류',   tags:['포인터','오류','알림'] },
+  { f:'pointer_route.png',    name:'포인터 — 경로',   tags:['포인터','경로','지도'] }
+];
+var iconFiles = [
+  { f:'ico_delivery.png', name:'아이콘 — 배송',   tags:['아이콘','배송','물류'] },
+  { f:'ico_charge.png',   name:'아이콘 — 충전',   tags:['아이콘','충전','EV'] },
+  { f:'ico_standby.png',  name:'아이콘 — 대기',   tags:['아이콘','대기','물류'] },
+  { f:'ico_error.png',    name:'아이콘 — 오류',   tags:['아이콘','오류','알림'] }
+];
+var labelFiles = [
+  { f:'label.png',          name:'레이블 — 기본',   tags:['레이블','기본','물류'] },
+  { f:'label_delivery.png', name:'레이블 — 배송',   tags:['레이블','배송','물류'] },
+  { f:'label_charge.png',   name:'레이블 — 충전',   tags:['레이블','충전','EV'] },
+  { f:'label_standby.png',  name:'레이블 — 대기',   tags:['레이블','대기','물류'] },
+  { f:'label_error.png',    name:'레이블 — 오류',   tags:['레이블','오류','알림'] }
+];
+[].concat(pointerFiles, iconFiles, labelFiles).forEach(function(item) {
+  components.push({
+    id: sym2dIdOffset++,
+    name: item.name,
+    sol: 'LOBIT',
+    solKey: 'lobit',
+    solColor: '#ff9900',
+    dim: '2D',
+    type: 'component',
+    cat: 'sym2d',
+    imgSrc: 'images/2D_symbol/' + item.f,
+    imgStyle: 'contain',
+    tags: ['2D심볼'].concat(item.tags)
+  });
+});
+
+// ────────────────────────────────────────────────
+// 2. 3D 컴포넌트 실제 이미지 데이터
+// ────────────────────────────────────────────────
+var imageCategories3D = [
+  { folder:'power', cat:'power', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['전력','3D','Power'],
+    files:['ACBmetasol-P','ACBsusol-P','ALTS-P','ALTS02-P','BCB02-P','BCP-P','BUZZER-P','C175-20S-P','CONTREV-P','CONTREV2-P','CTT-P','CTTS-P','ELDGD16L05A-P','ELDKGD-P','ElecPad-P','GIMACDC-P','GIMACIV-P','GIMACV-P','GIPAM115-P','GIPAM2200DG-P','GIPAM3000-P','GeneratorSmall-P','HV_1P_01-P','HV_1P_02-P','HV_1P_03-P','HV_1P_04-P','HV_1P_05-P','HV_1P_06-P','HV_2P_01-P','HV_2P_02-P','HV_2P_03-P','HV_2P_04-P','Inverter-P','LBS-P','LSC611AW-P','LV01-P','LV02-P','LV03-P','LV_01-P','LV_02-P','LV_1P_01-P','LV_1P_02-P','LV_1P_03-P','LV_1P_04-P','LV_1P_05-P','LV_1P_06-P','LV_1P_07-P','LV_2P_01-P','LV_2P_02-P','LV_2P_03-P','LV_2P_04-P','LV_2P_05-P','LV_2P_06-P','LV_2P_07-P','LV_2P_08-P','LV_2P_09-P','LV_2P_10-P','LV_2P_11-P','LV_BAT-P','LV_R-P','LithiumionBattery-P','MCCB-P','MT_01-P','P2400CH-P','P300C-P','PCS-P','PTT-P','RTU-P','SC_01-P','SC_02-P','SDC500-P','SHV_01-P','SHV_02-P','SHV_03-P','SHV_MOF_01-P','SHV_MOF_02-P','SHV_MOF_03-P','STS_ABB-P','Sunlight-P','THERMALCAM-P','TR01-P','TR02-P','TRANSFORMER-P','TR_02-P','TR_03-P','TR_04-P','UPS_IBS-P','UPS_Libert-P','UPS_Out-P','UPS_schneider-P','VCB-P','VCB_1P-P','VCB_2P-P','XGIPAM-P','battery-P','battery_module01-P','battery_module02-P','battery_module03-P','genCatC18-P','generator-P','generatorControlPanel-P','transmission_Tower01-P','transmission_Tower02-P','transmission_Tower03-P']
+  },
+  { folder:'CCTV', cat:'cctv', sol:'SECUBIT', solKey:'secubit', solColor:'#0f172a', tags:['CCTV','3D','보안카메라'],
+    files:['cctvBullet01-P','cctvBullet02-P','cctvDome01-P','cctvDome02-P','cctvInfraredType-P','cctvNK1080BL-P','cctvNbx2201-P','cctvNfx22053h-P','cctvNux6354r-P','cctvNvx6375r-P','cctvPTZ01-P','cctvPTZPole-P','cctvQND6070R-P']
+  },
+  { folder:'Access Control (출입)', cat:'cctv', sol:'SECUBIT', solKey:'secubit', solColor:'#0f172a', tags:['출입통제','3D','Access','게이트'],
+    files:['AutomaticDoor2P-P','CardReader_BK500-P','CardReader_T40-P','Door_DoubleGlass-P','Door_DoubleMetal-P','Door_SingleGlass-P','Door_SingleMetal-P','Door_SingleWood-P','IRISID_iCAM7-P','LPR-P','LPRIn-P','LPRInOut-P','RoomCage-P','RoomCageSmall-P','SpeedGateSet01-P','SpeedGateSet02-P','SpeedGateSet03-P','UBio-XFace-P','UBio-XFacePremium-P','UBio-XFacePremium_cam-P','UBio-XPro2-P','accessorCounting-P','cage01-P','cardReader-P','cardreaderSMR100-P','elevator-P','fingerprint_rustneglobal-P','fingerprint_tecsen-P','supremaBioStation-P','techSphereVp-P']
+  },
+  { folder:'HVAC (Heating, Ventilation, and Air Conditioning) ', cat:'equipment', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['HVAC','3D','공조','냉각'],
+    files:['AHU103-P','Aircon_Ceiling01-P','Aircon_Ceiling02-P','CoolingTower-P','CoolingTower02-P','CoolingTower03-P','Heatexchanger-P','OHU103-P','OutdoorConditioner_Ani-P','Pump-P','airConditioner-P','aircon-P','ar_thermoHygrostat-P','ar_thermohygrostatBlue-P','chiller-P','fanDuct-P','heatPump-P','kituramiAirConditioner-P','outdooraircon-P','samsungsds_tah-P','thermohygrostat-P','thermohygrostat02-P','thermohygrostat03-P','thermohygrostat04-P','thermohygrostatARsmall-P','thermohygrostatTop-P']
+  },
+  { folder:'Installed Equipment (IT Infra Structure) (실장장비) ', cat:'equipment', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['IT설비','3D','서버','랙'],
+    files:['dellU1_SV-P','dellU2_SV-P','dellU4_SV-P','emcRack_ST-P','emcU10_ST-P','emcU2_ST-P','emcU4_ST-P','fujitsuU1_SV-P','fujitsuU2_SV-P','fujitsuU4_SV-P','hitachiRack_ST-P','hitachiU2_ST-P','hitachiU4_ST-P','hpRack_SV-P','hpU1_SV-P','hpU2_SV-P','hpU4_SV-P','ibmRack_SV-P','ibmU1_SV-P','ibmU2_SV-P','ibmU4_SV-P','juniperU1_NT-P','juniperU2_NT-P','networkU1_NT-P','oraclesunU1_SV-P','oraclesunU2_SV-P','oraclesunU4_SV-P','serverU1_SV-P','serverU2_SV-P','serverU4_SV-P','storageU2_ST-P','sunRack_SV-P','sunU1_SV-P','sunU2_SV-P','sunU4_SV-P']
+  },
+  { folder:'Sensors (센서류) ', cat:'sensor', sol:'REBIT', solKey:'rebit', solColor:'#06b6d4', tags:['센서','3D','IoT','Sensor'],
+    files:['CmswifIi_Sensors-P','DST1000sensor-P','Earthquake-P','Fence_A','GasDetector-P','GateWay_Sensor-P','IAQone-P','IntrusionDetectionSensor-P','LEVELMonnit_Sensors-P','LeakDetector-P','MonnitTemperature_sensor-P','Sensor3-P','TR_tempSensor-P','Ultransonic_Sensors-P','WaterLevel-P','WaterQuality-P','WirelessSensor-P','airSensor-P','anemometer-P','frame_A','freeSeismometer_ET-P','gasFIX800-P','leakDetector_LD-P','seismometerOutside_ET-P','tandhsensor-P','temSensor_TH-P','temhumsensor_old-P','tempHumiSensorINC_TH-P','tempHumiSensor_TH-P','tempHumiTH2B-P','vesda-P','windMonitor_WM-P']
+  },
+  { folder:'Fire Safety (Fire Protection) (소방) ', cat:'symbol', sol:'SABIT', solKey:'sabit', solColor:'#f43f5e', tags:['소방','3D','화재','안전'],
+    files:['AED-P','ExitSign-P','FirefightingSystemFH01-P','FirefightingSystemFH02-P','VOIPspeaker-P','aerosolExtinguisher-P','airExtinguisher-P','cautionClothes-P','cautionElectricity-P','cautionFall-P','cautionGasMask-P','cautionGeneral-P','cautionGloves-P','cautionGogles-P','cautionHead-P','cautionHotSurface-P','cautionInflammable-P','cautionPoisonous-P','cautionPressure-P','cautionShoes-P','co2extinguisher-P','disasterAlert-P','emergencyBell-P','emrButton-P','extinguisher-P','extinguisherYellow-P','fireSensor-P','fireplug-P','fireplugOutdoor-P','fireplugOutdoor02-P','fireplugRed-P','fireplugSteel-P','haronextinguisher-P','haronextinguisher01-P','haronextinguisher02-P','hydrant-P','hydrantRed-P','o2sprayEasy119-P','shutter-P','wirelessPagePhone-P']
+  },
+  { folder:'UPS', cat:'equipment', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['UPS','3D','전원장치','배터리'],
+    files:['B3F_UPS-P','B3F_UPS02-P','B3F_UPS03-P','liebert_ups-P','piller_ups-P','piller_upsCubicle-P','ups02_ET-P','upsEaton-P','ups_ET-P','ups_UP-P']
+  },
+  { folder:'Standard Building', cat:'site', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['표준건물','3D','건물','Building'],
+    files:['StandardBuilding-P','StandardDatacenter-P','apartment_BUILDING-P']
+  },
+  { folder:'Standard Site ', cat:'site', sol:'IBSILON', solKey:'ibsilon', solColor:'#4370ff', tags:['표준부지','3D','부지','Site'],
+    files:['StandardSite01-P','StandardSite02-P']
+  },
+  { folder:'Marker Symbol 마커심볼', cat:'symbol', sol:'공통', solKey:'common', solColor:'#475569', tags:['마커심볼','3D','심볼','Marker'],
+    files:['Marker_AICCTV-P','Marker_Anemometer-P','Marker_AntiDrugGoods-P','Marker_Bridge-P','Marker_Firealarm-P','Marker_FixedCCTV-P','Marker_GD-P','Marker_IndoorHydrant-P','Marker_MonitorNozzle-P','Marker_MoveCCTV-P','Marker_OdorDetector-P','Marker_OutdoorHydrant-P','Marker_RotationaCCTV-P','Marker_SafetyShower-P']
+  },
+  { folder:'ETC ', cat:'symbol', sol:'공통', solKey:'common', solColor:'#475569', tags:['기타','3D','ETC'],
+    files:['3Darrow-P','3Dpointer-P','ArmChair-P','BlackCabinet-P','CarBike-P','CarBlue-P','CarGray-P','CarRed-P','CarWhite-P','Chair_Cafe-P','Chair_Office-P','Chair_Office02-P','CircleHole-P','CirclePlate-P','CirclePlate2p-P','Desk_office-P','DocumentSensitizer-P','EVspeaker-P','FLIREx-P','FireEngine-P','GRC_EVC-P','HumanSymbol_Ani-P','Infodesk-P','MeetingSofa-P','MetalDetector-P','MetalSphere-P','Partition-P','Partition_small-P','RoadBlock-P','SingleBed-P','SquarePlate-P','StorageCabinet-P','Table_Curved-P','Table_HalfCircle-P','Table_HalfRound-P','Table_Hexagonal-P','Table_Office-P','Table_Oval-P','Table_Rectangle-P','Table_Round-P','Table_Square-P','Table_Trapezoidal-P','Table_Vshaped-P','TelephoneBooth1P-P','TelephoneBooth2P-P','TelephoneBooth3P-P','TreeLowpoly-P','Tree_poly01-P','Tree_poly02-P','Tree_poly03-P','Tree_poly04-P','Tree_poly05-P','Wiretapping-P','XraySearchDesk-P','alllitelifeRadioSet-P','anemovane-P','beamProjector-P','container_1x2-P','container_1x3-P','containment-P','escalator_Ani-P','evCharger-P','ktx01-P','ktx02-P','lgvCb-P','lgvQuad-P','notebook-P','paperBox-P','pointer-P','vehicleGate-P','waterTank-P','weatherStation-P','woodPallet-P']
+  }
+];
+
+var imgIdOffset = 1000;
+imageCategories3D.forEach(function(catDef) {
+  catDef.files.forEach(function(fname) {
+    var displayName = fname.replace(/-P$/, '').replace(/[-_]+/g,' ');
+    components.push({
+      id: imgIdOffset++,
+      name: displayName,
+      sol: catDef.sol,
+      solKey: catDef.solKey,
+      solColor: catDef.solColor,
+      dim: '3D',
+      type: 'component',
+      cat: catDef.cat,
+      imgSrc: 'images/' + catDef.folder + '/' + fname + '.png',
+      imgStyle: 'contain',
+      tags: catDef.tags
+    });
+  });
+});
+
+// ────────────────────────────────────────────────
+// 3. Solution Template 실제 이미지 데이터
+// ────────────────────────────────────────────────
+var solutionTemplates = [
+  { solKey:'ibsilon', sol:'IBSILON', solColor:'#4370ff',
+    folder:'Solution Template/1-IBSILON (DCIM, DCMS) (데이터센터 솔루션)',
+    files:['112-ITcenter_DCMS_Floor.jpg','113-ITcenter_DCMS_Floor.jpg','2-FinCo_FMS.jpg','21-DCMS-energystatus.jpg','22-DCMS_electric_flow.jpg','26-Taiwan_DCIM.jpg','40_Concept_DCIM_main.jpg','41_Concept_DCIM_floors.jpg','42-Concept_DCIM_electrical_room.jpg','43-Concept_DCIM_facilityStatus.jpg','44-Concept_DCIM_facilityInfo.jpg','45-Concept_facility_VCA.jpg','46-Concept_VCB_facilityInfo.jpg','5-MfgCo_FMS_overview.jpg','6-FinCo_DCIM.jpg','72-Taiwan_BMS[1].jpg','73-Taiwan_BMS[2].jpg','74-Taiwan_BMS[3].jpg'],
+    tags:['DCIM','DCMS','데이터센터','대시보드']
+  },
+  { solKey:'ecobit', sol:'eCOBIT', solColor:'#44cc16',
+    folder:'Solution Template/2-eCOBIT (에너지관리 솔루션)',
+    files:['1-FinCo_overview.jpg','18-EnerCo_overview.jpg','20-PwrCo_boiler.jpg','23-Test_figma_lottie.jpg','3-Twian_GamingCo_BMS_floor.jpg','3-ver2_MfgCo_overview.jpg','35-Concept_PwrCo_boiler.jpg','39-Concept_Solor_FEMS.jpg','4-ver2_MfgCo_overview_popup.jpg','68-MfgCo_DT_Solar_energy.jpg'],
+    tags:['에너지','FEMS','BMS','태양광']
+  },
+  { solKey:'rebit', sol:'REBIT', solColor:'#06b6d4',
+    folder:'Solution Template/3-REBIT (환경 솔루션)',
+    files:['32-Watershed Sewer_overview.jpg'],
+    tags:['환경','하수','RE100','수질']
+  },
+  { solKey:'lobit', sol:'LOBIT', solColor:'#ff9900',
+    folder:'Solution Template/5-LOBIT (물류관리 솔루션)',
+    files:['117-LogiCo_DeliveryStatus[1].jpg','118-LogiCo_DeliveryStatus[2].jpg','119-LogiCo_DeliveryStatus[3].jpg','120-MfgCo_droid.jpg','27-Concept_global_factory_status.jpg','28-Concept_global_status.jpg','29-Concept_global_SW_security.jpg','30-SeaProd_safety.jpg','31-Concept_railway_overview.jpg','33-Vessel_ship_status.jpg','37-Port_vesselStatus[1].jpg','38-Port_vesselStatus[2].jpg','47-LogiCo_dt_overview.jpg','48-LogiCo_truck_LoadingStatus.jpg','49-LogiCo_truck_unloadingStatus.jpg','50-LogiCo_truckStatus.jpg'],
+    tags:['물류','DMS','창고','배차','항만']
+  },
+  { solKey:'equbit', sol:'EQUBIT', solColor:'#8b5cf6',
+    folder:'Solution Template/7-EQUBIT (설비관리 솔루션)',
+    files:['107-FMS_cooling_ventilation_graphic_diagram[1].jpg','108-FMS_cooling_ventilation_graphic_diagram[2].jpg','109-FMS_cooling_ventilation_graphic_diagram[3].jpg'],
+    tags:['설비','FMS','HVAC','공조']
+  },
+  { solKey:'secubit', sol:'SECUBIT', solColor:'#0f172a',
+    folder:'Solution Template/8-SECUBIT (물리보안 솔루션)',
+    files:['1-ver2_FinCo_BMS_overview.jpg','102-MfgCo_factory_SOP.jpg','103-MfgCo_factory_SOP.jpg','104-MfgCo_factory_SOP.jpg','105-Concept_grid.jpg','106-MfgCo_factory_eventlist.jpg','2-ver2_FinCo_BMS_overview_popup.jpg','3-ver2_FinCo_BMS.jpg','4-ver2_FinCo_BMS_Access Control.jpg','5-ver2_FinCo_BMS_SOP[1].jpg','54-Army_national_security[1].jpg','55-Army_national_security[2].jpg','6-ver2_FinCo_BMS_SOP[2].jpg','75-MfgCo_security.jpg'],
+    tags:['물리보안','BMS','CCTV','SOP','출입통제']
+  },
+  { solKey:'tobit', sol:'TOBIT', solColor:'#10b981',
+    folder:'Solution Template/9-TOBIT (금융인프라 솔루션)',
+    files:['10-FinCo_Security.jpg','11-MfgCo_network_security.jpg','110-FinCo_timeAnalysis.jpg','111-FinCo_serviceStatus.jpg','114-FinCo_general_IT_infra__.jpg','115-FinCo_IT_infra_CPU.jpg','116-FinCo_IT_infra.jpg','121-FinCo_core_banking[1].jpg','122-FinCo_core_banking[2].jpg','123-FinCo_transaction_banking[3].jpg','124-FinCo_transaction_banking[4].jpg','125-FinCo_banking_service.jpg','126-FinCo_banking_timeAnalysis.jpg','127-FinCo_businessStatus.jpg','128-FinCo_systemConfig.jpg','14-FinCo_overview_layout[1].jpg','15-FinCo_overview_layout[2].jpg','150-ver2_FinCo_overview.jpg','151-ver2_FinCo_cloud system.jpg','152-ver2_FinCo_infra.jpg','153-ver2_FinCo_business.png','154-ver2_FinCo_db.jpg','155-ver2_FinCo_db_popup.jpg','156-ver2_standard_dark_mood_dashboard[1].jpg','157-ver2_standard_dark_mood_dashboard[2].jpg','16-FinCo_overview_layout[3].jpg','17-FinCo_Network_status.jpg','19-FinCo_DB_status.jpg','19-FinCo_overview.jpg','24-SMS_NMS.jpg','25-WAS_DPM.jpg','51-FinCo_banking_transaction.jpg','52-FinCo_TPS.jpg','53-FinCo_eventList.jpg','56-FinCo_Biometrics.jpg','57-Tiwan_FinCo_dashboard.jpg','58-Tiwan_FinCo_dashboard.jpg','59-Tiwan_FinCo_dashboard.jpg','60-Tiwan_FinCo_dashboard.jpg','61-Tiwan_FinCo_dashboard.jpg','62-Tiwan_FinCo_dashboard.jpg','63-Tiwan_FinCo_dashboard.jpg','64-Tiwan_FinCo_dashboard.jpg','65-Tiwan_FinCo_dashboard.jpg','66-Tiwan_FinCo_dashboard.jpg','69-City_IT_Infra[1].jpg','7-FinCo_Infrastructure.jpg','70-City_IT_Infra[2].jpg','71-City_IT_Infra[3].jpg','76-FinCo_general_status.jpg','77-FinCo_infomationSystem.jpg','78-FinCo_general.jpg','79-FinCo_Infra_systemStatus.jpg','8-FinCo_Service Map.jpg','80-FinCo_general_serviceStatus.jpg','87-standard_dark_mood_dashboard[1].jpg','88-standard_dark_mood_dashboard[2].jpg','89-standard_light_mood_dashboard[1].jpg','9-FinCo_overview.jpg','90-standard_light_mood_dashboard[2].jpg'],
+    tags:['금융인프라','IT','네트워크','NMS','뱅킹']
+  },
+  { solKey:'bizbit', sol:'BIZBIT', solColor:'#3b82f6',
+    folder:'Solution Template/10-BIZBIT (금융비즈니스 솔루션)',
+    files:['160-PwrCo_Management01.jpg','161-PwrCo_Management02.jpg','162-PwrCo_Management03.jpg','163-PwrCo_Management04.jpg','34-Concept_globalStatus.jpg','67-Tiwan_FinCo_dashboard.jpg','90-standard_light_mood_dashboard[2].jpg','91-dark_mood_dashboard.jpg','92-dark_mood_dashboard.jpg','93-dark_mood_dashboard.jpg','94-light_mood_dashboard.jpg'],
+    tags:['금융비즈니스','대시보드','관제','글로벌']
+  }
+];
+
+var tmplIdOffset = 5000;
+solutionTemplates.forEach(function(tmpl) {
+  tmpl.files.forEach(function(fname, idx) {
+    // 파일명에서 표시명 생성
+    var displayName = fname.replace(/\.(jpg|jpeg|png)$/i,'')
+      .replace(/\[\d+\]/g, function(m){ return ' ' + m.replace(/[\[\]]/g,''); })
+      .replace(/[-_]+/g,' ').trim();
+    components.push({
+      id: tmplIdOffset++,
+      name: displayName,
+      sol: tmpl.sol,
+      solKey: tmpl.solKey,
+      solColor: tmpl.solColor,
+      dim: '2D',
+      type: 'template',
+      cat: 'panel',
+      imgSrc: 'images/' + tmpl.folder + '/' + fname,
+      imgStyle: 'cover',
+      tags: tmpl.tags
+    });
+  });
+});
+
+// ────────────────────────────────────────────────
+// 4. 2D 배경 이미지 데이터
+// ────────────────────────────────────────────────
+var bg2dFiles = [
+  '1-bg_grad.jpg','2-bg_grad.jpg','3-bg_grad.png','6-bg_grad.jpeg',
+  '4-bg_graphic.jpg','5-bg_graphic.jpg','7-bg_graphic.png','8-bg_graphic.png',
+  '10-bg_graphic.jpg','11-bg_graphic.jpg','12-bg_graphic.jpg','13-bg_graphic.jpg',
+  '18-bg_graphic.jpg','22-bg_graphic.jpg','23-bg_graphic.jpg','24-bg_graphic.jpg',
+  '25-bg_graphic.jpg','26-bg_graphic.jpg',
+  '9_bg_light_graphic.jpg','14_bg_light_graphic.jpg','15_bg_light_graphic.jpg',
+  '16_bg_light_graphic.jpg','17_bg_light_graphic.jpg','20_bg_light_graphic.jpg',
+  '19_bg_light_grad.jpg','21_bg_light_grad.jpg'
+];
+
+var bg2dIdOffset = 8000;
+bg2dFiles.forEach(function(fname) {
+  var displayName = fname.replace(/\.(jpg|jpeg|png)$/i,'')
+    .replace(/[-_]+/g,' ').replace(/\d+\s+/,'').trim();
+  // 라이트/다크 태그
+  var isLight = fname.indexOf('light') !== -1;
+  var isGrad = fname.indexOf('grad') !== -1;
+  var tags = ['2D배경', isLight ? '라이트' : '다크', isGrad ? '그라데이션' : '그래픽'];
+  components.push({
+    id: bg2dIdOffset++,
+    name: fname.replace(/\.(jpg|jpeg|png)$/i,'').replace(/[-_]+/g,' ').trim(),
+    sol: '공통',
+    solKey: 'common',
+    solColor: '#475569',
+    dim: '2D',
+    type: 'component',
+    cat: 'bg2d',
+    imgSrc: 'images/2D_background (배경)/' + fname,
+    imgStyle: 'bg',
+    tags: tags
+  });
+});
+
+// ────────────────────────────────────────────────
+// 5. 필터 상태
+// ────────────────────────────────────────────────
+var state = {
+  typeGroup: 'all',    // 'all' | 'template' | 'component'
+  dim: 'all',          // 'all' | '2d' | '3d'  (component only)
+  filterMode: 'solution', // 'solution' | 'layer'
+  solution: 'all',
+  category: 'all',
+  layer: 'all',        // 'all' | 'frame' | 'space' | 'objects' | 'widgets' | 'status'
+  search: ''
+};
+
+// 레이어 → cat 매핑
+var layerCatMap = {
+  'frame':   function(c){ return c.type === 'template' || c.cat === 'gnb'; },
+  'space':   function(c){ return ['bg2d','background','site'].indexOf(c.cat) !== -1; },
+  'objects': function(c){ return ['equipment','sensor','cctv','power','symbol'].indexOf(c.cat) !== -1; },
+  'widgets': function(c){ return ['chart','panel','grid'].indexOf(c.cat) !== -1 && c.type === 'component'; },
+  'status':  function(c){ return c.cat === 'sym2d'; }
+};
+
+// ────────────────────────────────────────────────
+// 6. 필터 함수
+// ────────────────────────────────────────────────
+// ── 탭 전환 ──
+function setFilterTab(mode) {
+  state.filterMode = mode;
+  if (mode === 'solution') {
+    document.getElementById('panel-solution').classList.add('active');
+    document.getElementById('panel-layer').classList.remove('active');
+    document.getElementById('tabSol').classList.add('active');
+    document.getElementById('tabLayer').classList.remove('active');
+    // 레이어 상태 리셋
+    state.layer = 'all';
+    document.querySelectorAll('.layer-item').forEach(function(el){ el.classList.remove('active'); });
+    var layerAll = document.querySelector('[data-layer="all"]');
+    if (layerAll) layerAll.classList.add('active');
+  } else {
+    document.getElementById('panel-layer').classList.add('active');
+    document.getElementById('panel-solution').classList.remove('active');
+    document.getElementById('tabLayer').classList.add('active');
+    document.getElementById('tabSol').classList.remove('active');
+    // 솔루션/카테고리 상태 리셋
+    state.solution = 'all';
+    state.category = 'all';
+    document.querySelectorAll('#panel-solution .filter-item').forEach(function(i){ i.classList.remove('active'); });
+    var solAll = document.querySelector('[onclick="setSolution(this,\'all\')"]');
+    if (solAll) solAll.classList.add('active');
+    var catAll = document.querySelector('[onclick="setCategory(this,\'all\')"]');
+    if (catAll) catAll.classList.add('active');
+  }
+  updateSidebarCounts();
+  renderGrid();
+}
+
+function setLayer(item, val) {
+  document.querySelectorAll('.layer-item').forEach(function(el){ el.classList.remove('active'); });
+  item.classList.add('active');
+  state.layer = val;
+  renderGrid();
+}
+
+function setTypeGroup(item, val) {
+  document.querySelectorAll('#type-all,#type-template,#type-component').forEach(function(el){ el.classList.remove('active'); });
+  item.classList.add('active');
+  state.typeGroup = val;
+  // 서브필터 표시
+  var sub = document.getElementById('dim-sub');
+  if (val === 'component') {
+    sub.classList.add('open');
+  } else {
+    sub.classList.remove('open');
+    state.dim = 'all';
+    document.querySelectorAll('#dim-all,#dim-2d,#dim-3d').forEach(function(el){ el.classList.remove('active'); });
+    document.getElementById('dim-all').classList.add('active');
+  }
+  updateSidebarCounts();
+  renderGrid();
+}
+
+function setDim(item, val) {
+  document.querySelectorAll('#dim-all,#dim-2d,#dim-3d').forEach(function(el){ el.classList.remove('active'); });
+  item.classList.add('active');
+  state.dim = val;
+  renderGrid();
+}
+
+function setSolution(item, val) {
+  document.querySelectorAll('.sidebar .filter-item').forEach(function(i){
+    if (i.getAttribute('onclick') && i.getAttribute('onclick').indexOf('setSolution') !== -1) i.classList.remove('active');
+  });
+  item.classList.add('active');
+  state.solution = val;
+  renderGrid();
+}
+
+function setCategory(item, val) {
+  document.querySelectorAll('.sidebar .filter-item').forEach(function(i){
+    if (i.getAttribute('onclick') && i.getAttribute('onclick').indexOf('setCategory') !== -1) i.classList.remove('active');
+  });
+  item.classList.add('active');
+  state.category = val;
+  renderGrid();
+}
+
+// ────────────────────────────────────────────────
+// 7. 필터 매칭
+// ────────────────────────────────────────────────
+function matchesFilter(c) {
+  // 유형 필터 (공통)
+  if (state.typeGroup === 'template' && c.type !== 'template') return false;
+  if (state.typeGroup === 'component' && c.type !== 'component') return false;
+  if (state.typeGroup === 'component' && state.dim !== 'all' && c.dim.toLowerCase() !== state.dim) return false;
+
+  // Tab A: 솔루션 기준 필터
+  if (state.filterMode === 'solution') {
+    if (state.solution !== 'all' && c.solKey !== state.solution) return false;
+    if (state.category !== 'all' && c.cat !== state.category) return false;
+  }
+
+  // Tab B: UI 레이어 기준 필터
+  if (state.filterMode === 'layer' && state.layer !== 'all') {
+    var fn = layerCatMap[state.layer];
+    if (fn && !fn(c)) return false;
+  }
+
+  // 검색어
+  if (state.search) {
+    var q = state.search;
+    var hay = (c.name + ' ' + (c.tags || []).join(' ') + ' ' + c.sol).toLowerCase();
+    if (hay.indexOf(q) === -1) return false;
+  }
+  return true;
+}
+
+// ────────────────────────────────────────────────
+// 8. 사이드바 카운트 업데이트
+// ────────────────────────────────────────────────
+function updateSidebarCounts() {
+  // 유형 카운트
+  var allComponents = components;
+  document.getElementById('cnt-all').textContent = allComponents.length.toLocaleString();
+  document.getElementById('cnt-tmpl').textContent = allComponents.filter(function(c){ return c.type === 'template'; }).length.toLocaleString();
+  var comps = allComponents.filter(function(c){ return c.type === 'component'; });
+  document.getElementById('cnt-comp').textContent = comps.length.toLocaleString();
+  document.getElementById('cnt-dim-all').textContent = comps.length.toLocaleString();
+  document.getElementById('cnt-dim-2d').textContent = comps.filter(function(c){ return c.dim === '2D'; }).length.toLocaleString();
+  document.getElementById('cnt-dim-3d').textContent = comps.filter(function(c){ return c.dim === '3D'; }).length.toLocaleString();
+
+  // 솔루션 카운트 (현재 typeGroup 기준)
+  var base = allComponents.filter(function(c){
+    if (state.typeGroup === 'template') return c.type === 'template';
+    if (state.typeGroup === 'component') return c.type === 'component';
+    return true;
+  });
+  document.getElementById('sol-cnt-all').textContent = base.length.toLocaleString();
+  ['ibsilon','ecobit','rebit','sabit','lobit','equbit','secubit','epnid','tobit','bizbit','common'].forEach(function(key) {
+    var el = document.getElementById('sol-cnt-' + key);
+    if (el) el.textContent = base.filter(function(c){ return c.solKey === key; }).length.toLocaleString();
+  });
+
+  // 카테고리 카운트 동적 업데이트 (data-cat 속성 기반)
+  var catMap = { bg2d:0, sym2d:0, gnb:0, panel:0, chart:0, grid:0, symbol:0, site:0, equipment:0, power:0, sensor:0, cctv:0, background:0 };
+  allComponents.forEach(function(c) { if (catMap[c.cat] !== undefined) catMap[c.cat]++; });
+  document.querySelectorAll('.sidebar [data-cat]').forEach(function(el) {
+    var cat = el.getAttribute('data-cat');
+    var cnt = el.querySelector('.filter-count');
+    if (cnt && catMap[cat] !== undefined) cnt.textContent = catMap[cat];
+  });
+
+  // UI 레이어 카운트
+  var layerAllEl = document.getElementById('layer-cnt-all');
+  if (layerAllEl) layerAllEl.textContent = allComponents.length.toLocaleString();
+  ['frame','space','objects','widgets','status'].forEach(function(key) {
+    var el = document.getElementById('layer-cnt-' + key);
+    if (el && layerCatMap[key]) {
+      el.textContent = allComponents.filter(layerCatMap[key]).length.toLocaleString();
+    }
+  });
+}
+
+// ────────────────────────────────────────────────
+// 9. 그리드 렌더
+// ────────────────────────────────────────────────
+function renderGrid() {
+  state.search = document.getElementById('searchInput').value.toLowerCase();
+  var filtered = components.filter(matchesFilter);
+  document.getElementById('resultsNum').textContent = filtered.length.toLocaleString();
+
+  // 활성 필터 칩
+  var chips = '';
+  var isEn = document.documentElement.getAttribute('data-lang') === 'en';
+  if (state.typeGroup !== 'all') {
+    var tLabel = state.typeGroup === 'template' ? (isEn ? 'Templates' : '템플릿') : (isEn ? 'Components' : '개별 컴포넌트');
+    chips += '<span class="active-filter" onclick="resetTypeGroup()">' + tLabel + ' <span class="x">×</span></span>';
+  }
+  if (state.dim !== 'all') chips += '<span class="active-filter" onclick="resetDim()">' + state.dim.toUpperCase() + ' <span class="x">×</span></span>';
+  if (state.solution !== 'all') chips += '<span class="active-filter" onclick="resetSolution()">' + state.solution + ' <span class="x">×</span></span>';
+  if (state.category !== 'all') chips += '<span class="active-filter" onclick="resetCategory()">' + state.category + ' <span class="x">×</span></span>';
+  document.getElementById('activeFilters').innerHTML = chips;
+
+  if (filtered.length === 0) {
+    var emptyTitle = document.documentElement.getAttribute('data-lang') === 'en' ? 'No results found' : '검색 결과가 없습니다';
+    var emptyMsg = document.documentElement.getAttribute('data-lang') === 'en' ? 'Try different keywords or filters.' : '다른 키워드나 필터를 사용해보세요.';
+    document.getElementById('grid').innerHTML = '<div class="empty"><div class="icon">🔍</div><h3>' + emptyTitle + '</h3><p>' + emptyMsg + '</p></div>';
+    return;
+  }
+
+  document.getElementById('grid').innerHTML = filtered.map(function(c) {
+    var previewHtml;
+    if (c.imgSrc && c.imgStyle === 'contain') {
+      // 3D 컴포넌트 PNG (contain)
+      previewHtml =
+        '<div class="card-img-contain">' +
+          '<img src="' + c.imgSrc + '" alt="' + c.name + '" loading="lazy">' +
+          '<span class="preview-label tag-3d">3D</span>' +
+        '</div>';
+    } else if (c.imgSrc && c.imgStyle === 'cover') {
+      // 템플릿 JPG (cover, 16:9)
+      var tmplLabel = document.documentElement.getAttribute('data-lang') === 'en' ? 'Template' : '템플릿';
+      previewHtml =
+        '<div class="card-img-cover">' +
+          '<img src="' + c.imgSrc + '" alt="' + c.name + '" loading="lazy">' +
+          '<span class="preview-label tag-tmpl">' + tmplLabel + '</span>' +
+        '</div>';
+    } else if (c.imgSrc && c.imgStyle === 'bg') {
+      // 2D 배경 (cover, 16:10)
+      previewHtml =
+        '<div class="card-img-bg">' +
+          '<img src="' + c.imgSrc + '" alt="' + c.name + '" loading="lazy">' +
+        '</div>';
+    } else {
+      // 이모지 카드 (회색 배경 통일)
+      var emojTmplLabel = document.documentElement.getAttribute('data-lang') === 'en' ? 'Template' : '템플릿';
+      var typeLabel = c.type === 'template' ? '<span class="preview-label tag-tmpl">' + emojTmplLabel + '</span>' : (c.dim === '3D' ? '<span class="preview-label tag-3d">3D</span>' : '');
+      previewHtml =
+        '<div class="card-preview">' +
+          '<span class="emoji-icon">' + (c.emoji || '📦') + '</span>' +
+          typeLabel +
+        '</div>';
+    }
+
+    var href = 'detail.html?id=' + c.id;
+    if (c.imgSrc) {
+      href += '&img=' + encodeURIComponent(c.imgSrc) +
+              '&iname=' + encodeURIComponent(c.name) +
+              '&isol=' + encodeURIComponent(c.sol) +
+              '&isc=' + encodeURIComponent(c.solColor) +
+              '&idim=' + c.dim + '&icat=' + c.cat;
+    }
+    if (state.typeGroup === 'template') {
+      href += '&type=template';
+    }
+    return '<a href="' + href + '" class="card">' +
+      previewHtml +
+      '<div class="card-body">' +
+        '<div class="card-name">' + c.name + '</div>' +
+        '<div class="card-meta"><span class="sol-dot" style="background:' + c.solColor + '"></span>' + c.sol + '</div>' +
+        '<div class="card-tags">' + (c.tags || []).map(function(t){ return '<span class="card-tag">' + t + '</span>'; }).join('') + '</div>' +
+      '</div>' +
+    '</a>';
+  }).join('');
+}
+
+// ────────────────────────────────────────────────
+// 10. 리셋 함수
+// ────────────────────────────────────────────────
+function resetTypeGroup() {
+  state.typeGroup = 'all'; state.dim = 'all';
+  document.getElementById('dim-sub').classList.remove('open');
+  document.querySelectorAll('#type-all,#type-template,#type-component').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('type-all').classList.add('active');
+  document.querySelectorAll('#dim-all,#dim-2d,#dim-3d').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('dim-all').classList.add('active');
+  updateSidebarCounts(); renderGrid();
+}
+function resetDim() {
+  state.dim = 'all';
+  document.querySelectorAll('#dim-all,#dim-2d,#dim-3d').forEach(function(el){ el.classList.remove('active'); });
+  document.getElementById('dim-all').classList.add('active');
+  renderGrid();
+}
+function resetSolution() {
+  state.solution = 'all';
+  document.querySelectorAll('.sidebar .filter-item').forEach(function(i){
+    if (i.getAttribute('onclick') && i.getAttribute('onclick').indexOf('setSolution') !== -1) i.classList.remove('active');
+  });
+  document.querySelector('[onclick="setSolution(this,\'all\')"]').classList.add('active');
+  updateSidebarCounts(); renderGrid();
+}
+function resetCategory() {
+  state.category = 'all';
+  document.querySelectorAll('.sidebar .filter-item').forEach(function(i){
+    if (i.getAttribute('onclick') && i.getAttribute('onclick').indexOf('setCategory') !== -1) i.classList.remove('active');
+  });
+  document.querySelector('[onclick="setCategory(this,\'all\')"]').classList.add('active');
+  renderGrid();
+}
+
+// ────────────────────────────────────────────────
+// 11. 초기화 (URL 파라미터 처리)
+// ────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', function() {
+  var params = new URLSearchParams(window.location.search);
+  var typeParam = params.get('type');
+  if (typeParam === 'template') {
+    // 네비 활성화
+    document.getElementById('navTemplate').classList.add('active');
+    document.getElementById('navBrowse').classList.remove('active');
+    // 유형 → 템플릿 선택
+    setTypeGroup(document.getElementById('type-template'), 'template');
+  } else {
+    updateSidebarCounts();
+    renderGrid();
+  }
+});
+
+// ── LANGUAGE TOGGLE ──
+(function(){
+  var lang = localStorage.getItem('wemb-lang') || 'ko';
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.lang = lang === 'ko' ? 'ko' : 'en';
+  var btnKo = document.getElementById('btnKo');
+  var btnEn = document.getElementById('btnEn');
+  if(btnKo) btnKo.classList.toggle('active', lang === 'ko');
+  if(btnEn) btnEn.classList.toggle('active', lang !== 'ko');
+  var si = document.getElementById('searchInput');
+  if(si) si.placeholder = lang === 'ko' ? '컴포넌트 검색...' : 'Search components...';
+})();
+
+function setLang(lang) {
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.lang = lang === 'ko' ? 'ko' : 'en';
+  localStorage.setItem('wemb-lang', lang);
+  var btnKo = document.getElementById('btnKo');
+  var btnEn = document.getElementById('btnEn');
+  if(btnKo) btnKo.classList.toggle('active', lang === 'ko');
+  if(btnEn) btnEn.classList.toggle('active', lang !== 'ko');
+  var si = document.getElementById('searchInput');
+  if(si) si.placeholder = lang === 'ko' ? '컴포넌트 검색...' : 'Search components...';
+  renderGrid();
+}
+</script>
+</body>
+</html>

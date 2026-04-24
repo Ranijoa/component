@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>재난 대응 현황</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base: #0b1a1d;
+    --bg-dark: #122023;
+    --bg-card: rgba(255,255,255,0.06);
+    --bg-card-hover: rgba(255,255,255,0.09);
+    --bg-inner: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.1);
+    --border-strong: rgba(255,255,255,0.16);
+
+    --cr: #F32F50;
+    --cr-bg: rgba(243,47,80,0.12);
+    --cr-border: rgba(243,47,80,0.4);
+    --ma: #FC7F01;
+    --ma-bg: rgba(252,127,1,0.12);
+    --ma-border: rgba(252,127,1,0.4);
+    --mi: #FDD01F;
+    --mi-bg: rgba(253,208,31,0.12);
+    --mi-border: rgba(253,208,31,0.4);
+    --no: #2BBDFF;
+    --no-bg: rgba(43,189,255,0.12);
+    --no-border: rgba(43,189,255,0.4);
+    --ok: #32D28C;
+    --ok-bg: rgba(50,210,140,0.12);
+    --ok-border: rgba(50,210,140,0.4);
+
+    --text-primary: rgba(255,255,255,0.92);
+    --text-secondary: rgba(255,255,255,0.55);
+    --text-tertiary: rgba(255,255,255,0.35);
+
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+  }
+
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg-base);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 10%, rgba(43,189,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 80%, rgba(243,47,80,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 50% 50%, rgba(18,32,35,0.8) 0%, #0b1a1d 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 20px 24px 24px;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 0 4px;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .header-badge {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--cr-bg);
+    border: 1px solid var(--cr-border);
+    border-radius: 100px;
+    padding: 5px 14px 5px 10px;
+    font-size: 12px; font-weight: 600; color: var(--cr);
+    letter-spacing: 0.02em;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--cr);
+    box-shadow: 0 0 0 0 rgba(243,47,80,0.5);
+    animation: pulse 1.6s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(243,47,80,0.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(243,47,80,0); }
+    100% { box-shadow: 0 0 0 0 rgba(243,47,80,0); }
+  }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .header h1 span { color: var(--cr); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .header-info { text-align: right; }
+  .header-info .location { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+  .header-info .time { font-size: 18px; font-weight: 600; letter-spacing: 0.04em; }
+  .header-info .date { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+  .btn-emergency {
+    background: linear-gradient(135deg, #F32F50, #c4173a);
+    border: none; border-radius: var(--radius-md); padding: 10px 20px;
+    color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 18px rgba(243,47,80,0.4);
+    transition: all 0.2s;
+  }
+  .btn-emergency:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(243,47,80,0.5); }
+
+  /* ── SUMMARY BAR ── */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .summary-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px;
+    position: relative; overflow: hidden;
+    transition: background 0.2s;
+  }
+  .summary-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .summary-card.cr::before { background: linear-gradient(90deg, var(--cr), transparent); }
+  .summary-card.ma::before { background: linear-gradient(90deg, var(--ma), transparent); }
+  .summary-card.mi::before { background: linear-gradient(90deg, var(--mi), transparent); }
+  .summary-card.no::before { background: linear-gradient(90deg, var(--no), transparent); }
+  .summary-card.ok::before { background: linear-gradient(90deg, var(--ok), transparent); }
+  .summary-icon {
+    width: 40px; height: 40px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .summary-card.cr .summary-icon { background: var(--cr-bg); }
+  .summary-card.ma .summary-icon { background: var(--ma-bg); }
+  .summary-card.mi .summary-icon { background: var(--mi-bg); }
+  .summary-card.no .summary-icon { background: var(--no-bg); }
+  .summary-card.ok .summary-icon { background: var(--ok-bg); }
+  .summary-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+  .summary-value { font-size: 26px; font-weight: 700; line-height: 1; }
+  .summary-card.cr .summary-value { color: var(--cr); }
+  .summary-card.ma .summary-value { color: var(--ma); }
+  .summary-card.mi .summary-value { color: var(--mi); }
+  .summary-card.no .summary-value { color: var(--no); }
+  .summary-card.ok .summary-value { color: var(--ok); }
+  .summary-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 300px;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: start;
+  }
+
+  /* ── CARD BASE ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 22px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600;
+  }
+  .card-title .bullet {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-tertiary);
+    flex-shrink: 0;
+  }
+  .card-title .bullet.cr { background: var(--cr); box-shadow: 0 0 6px var(--cr); }
+  .card-title .bullet.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+  .card-title .bullet.no { background: var(--no); box-shadow: 0 0 6px var(--no); }
+  .card-body { padding: 16px 20px; }
+  .card-badge {
+    font-size: 11px; font-weight: 600; border-radius: 100px; padding: 3px 10px;
+  }
+  .card-badge.cr { background: var(--cr-bg); color: var(--cr); border: 1px solid var(--cr-border); }
+  .card-badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+  .card-badge.no { background: var(--no-bg); color: var(--no); border: 1px solid var(--no-border); }
+
+  /* ── ZONE LIST ── */
+  .zone-list { display: flex; flex-direction: column; gap: 8px; }
+  .zone-item {
+    background: var(--bg-inner);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: all 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .zone-item::after {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px; border-radius: 0 2px 2px 0;
+  }
+  .zone-item.cr { border-color: var(--cr-border); }
+  .zone-item.cr::after { background: var(--cr); }
+  .zone-item.ma { border-color: var(--ma-border); }
+  .zone-item.ma::after { background: var(--ma); }
+  .zone-item.mi { border-color: var(--mi-border); }
+  .zone-item.mi::after { background: var(--mi); }
+  .zone-item.no { border-color: var(--no-border); }
+  .zone-item.no::after { background: var(--no); }
+  .zone-item.ok { border-color: var(--ok-border); }
+  .zone-item.ok::after { background: var(--ok); }
+  .zone-item:hover { background: var(--bg-card-hover); }
+  .zone-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .zone-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .zone-count {
+    font-size: 20px; font-weight: 700; flex-shrink: 0;
+    text-align: right;
+  }
+  .zone-count span { font-size: 11px; font-weight: 400; color: var(--text-secondary); }
+  .zone-item.cr .zone-count { color: var(--cr); }
+  .zone-item.ma .zone-count { color: var(--ma); }
+  .zone-item.mi .zone-count { color: var(--mi); }
+  .zone-item.no .zone-count { color: var(--no); }
+  .zone-item.ok .zone-count { color: var(--ok); }
+  .status-pill {
+    font-size: 10px; font-weight: 700; border-radius: 4px;
+    padding: 2px 7px; flex-shrink: 0;
+  }
+  .status-pill.cr { background: var(--cr-bg); color: var(--cr); border: 1px solid var(--cr-border); }
+  .status-pill.ma { background: var(--ma-bg); color: var(--ma); border: 1px solid var(--ma-border); }
+  .status-pill.mi { background: var(--mi-bg); color: var(--mi); border: 1px solid var(--mi-border); }
+  .status-pill.no { background: var(--no-bg); color: var(--no); border: 1px solid var(--no-border); }
+  .status-pill.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+
+  /* ── SOP PANEL ── */
+  .sop-panel { display: flex; flex-direction: column; gap: 12px; }
+  .sop-active-card {
+    background: rgba(243,47,80,0.07);
+    border: 1px solid rgba(243,47,80,0.25);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    position: relative; overflow: hidden;
+  }
+  .sop-active-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, var(--cr) 0%, transparent 60%);
+  }
+  .sop-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
+  .sop-info {}
+  .sop-type { font-size: 11px; color: var(--cr); font-weight: 600; margin-bottom: 4px; letter-spacing: 0.04em; }
+  .sop-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .sop-location { font-size: 12px; color: var(--text-secondary); }
+  .sop-elapsed {
+    text-align: right; flex-shrink: 0;
+    background: rgba(0,0,0,0.3);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+  }
+  .sop-elapsed-label { font-size: 10px; color: var(--text-tertiary); margin-bottom: 2px; }
+  .sop-elapsed-val { font-size: 20px; font-weight: 700; color: var(--cr); }
+
+  /* Step progress */
+  .sop-steps { display: flex; flex-direction: column; gap: 6px; }
+  .step-row { display: flex; align-items: center; gap: 10px; }
+  .step-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+    border: 1.5px solid;
+  }
+  .step-dot.done { background: var(--ok); border-color: var(--ok); color: #0b1a1d; }
+  .step-dot.active { background: var(--cr-bg); border-color: var(--cr); color: var(--cr); animation: pulse 1.4s infinite; }
+  .step-dot.pending { background: transparent; border-color: var(--border-strong); color: var(--text-tertiary); }
+  .step-line { width: 2px; height: 14px; background: var(--border); margin-left: 10px; }
+  .step-line.done { background: var(--ok); }
+  .step-text { flex: 1; font-size: 12px; }
+  .step-text .s-title { font-weight: 600; }
+  .step-text .s-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .step-status { font-size: 10px; font-weight: 600; flex-shrink: 0; }
+  .step-status.done { color: var(--ok); }
+  .step-status.active { color: var(--cr); }
+  .step-status.pending { color: var(--text-tertiary); }
+
+  /* SOP list (other) */
+  .sop-list { display: flex; flex-direction: column; gap: 8px; }
+  .sop-mini {
+    background: var(--bg-inner);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .sop-mini-left { flex: 1; min-width: 0; }
+  .sop-mini-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sop-mini-loc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .sop-mini-right { text-align: right; flex-shrink: 0; }
+  .sop-mini-time { font-size: 11px; color: var(--text-tertiary); }
+  .sop-mini-pct { font-size: 18px; font-weight: 700; }
+  .sop-mini.ma .sop-mini-pct { color: var(--ma); }
+  .sop-mini.ok .sop-mini-pct { color: var(--ok); }
+  .progress-bar { height: 3px; background: rgba(255,255,255,0.08); border-radius: 10px; margin-top: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; }
+  .progress-fill.cr { background: linear-gradient(90deg, #F32F50, #fc6b7f); }
+  .progress-fill.ma { background: linear-gradient(90deg, #FC7F01, #fda44a); }
+  .progress-fill.ok { background: linear-gradient(90deg, #32D28C, #56e0a0); }
+
+  /* ── CCTV PANEL ── */
+  .cctv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cctv-feed {
+    background: #0a0f12;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    aspect-ratio: 16/10;
+    position: relative; overflow: hidden;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .cctv-feed:hover { border-color: var(--border-strong); }
+  .cctv-feed.alert { border-color: var(--cr); animation: blink-border 1.5s ease-in-out infinite; }
+  @keyframes blink-border {
+    0%,100% { border-color: var(--cr); box-shadow: 0 0 0 0 rgba(243,47,80,0); }
+    50% { border-color: rgba(243,47,80,0.5); box-shadow: 0 0 12px rgba(243,47,80,0.2); }
+  }
+  .cctv-feed.active-feed { grid-column: span 2; aspect-ratio: 16/9; border-color: var(--no-border); }
+
+  /* Simulated video grid lines */
+  .cctv-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .cctv-scanline {
+    position: absolute; inset: 0;
+    background: linear-gradient(transparent 50%, rgba(0,0,0,0.08) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+  }
+  .cctv-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; }
+  .cctv-top { display: flex; align-items: center; justify-content: space-between; }
+  .cctv-id { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: rgba(255,255,255,0.7); }
+  .rec-dot { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: var(--cr); }
+  .rec-dot::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--cr); animation: pulse 1.2s infinite;
+  }
+  .cctv-bottom {}
+  .cctv-location { font-size: 10px; color: rgba(255,255,255,0.55); }
+  .cctv-time { font-size: 9px; color: rgba(255,255,255,0.35); margin-top: 1px; }
+
+  /* Alert overlay on CCTV */
+  .cctv-alert-overlay {
+    position: absolute; inset: 0;
+    background: rgba(243,47,80,0.12);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cctv-alert-tag {
+    background: rgba(243,47,80,0.85);
+    color: #fff; font-size: 10px; font-weight: 700;
+    padding: 4px 10px; border-radius: 4px; letter-spacing: 0.06em;
+  }
+
+  /* Simulated figures in CCTV */
+  .cctv-sim { position: absolute; inset: 0; }
+  .sim-figure {
+    position: absolute; bottom: 22%;
+    width: 12px; height: 24px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* Motion detection box */
+  .motion-box {
+    position: absolute;
+    border: 1.5px solid var(--cr);
+    border-radius: 3px;
+  }
+
+  /* Large CCTV frame */
+  .cctv-large-sim {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #0d1e22 0%, #0a1518 100%);
+  }
+  .cctv-large-content {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fire-icon { font-size: 48px; opacity: 0.15; }
+
+  /* ── EVENT LOG ── */
+  .event-log {
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .event-row {
+    display: grid;
+    grid-template-columns: 90px 70px 100px 1fr 100px 90px;
+    gap: 16px; align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px; transition: background 0.15s;
+  }
+  .event-row:hover { background: var(--bg-card-hover); }
+  .event-row:last-child { border-bottom: none; }
+  .event-row.header-row {
+    background: var(--bg-inner);
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    padding: 8px 20px; border-bottom: 1px solid var(--border);
+  }
+  .event-time { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .event-zone { font-weight: 600; }
+  .event-type { }
+  .event-desc { color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .event-owner { color: var(--text-secondary); }
+  .event-new { font-size: 10px; color: var(--no); font-weight: 600; }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--text-tertiary);
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+
+  /* Utility */
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .gap-8 { gap: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-8 { margin-top: 8px; }
+
+  /* Clock animation */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+  .card { animation: fadeIn 0.4s ease both; }
+  .summary-card:nth-child(1) { animation-delay: 0.05s; }
+  .summary-card:nth-child(2) { animation-delay: 0.1s; }
+  .summary-card:nth-child(3) { animation-delay: 0.15s; }
+  .summary-card:nth-child(4) { animation-delay: 0.2s; }
+  .summary-card:nth-child(5) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────── -->
+<header class="header">
+  <div class="header-left">
+    <div class="header-badge">
+      <div class="pulse-dot"></div>
+      CRITICAL ALERT 발령 중
+    </div>
+    <h1>재난 대응 <span>현황</span></h1>
+  </div>
+  <div class="header-right">
+    <div class="header-info">
+      <div class="location">📍 WEMB 통합관제센터 / 본관</div>
+      <div class="time" id="clock">--:--:--</div>
+      <div class="date" id="dateStr"></div>
+    </div>
+    <button class="btn-emergency" onclick="alert('비상연락망 실행')">⚡ 비상연락</button>
+  </div>
+</header>
+
+<!-- ── SUMMARY BAR ───────────────────────── -->
+<div class="summary-bar">
+  <div class="summary-card cr">
+    <div class="summary-icon">🔴</div>
+    <div>
+      <div class="summary-label">Critical</div>
+      <div class="summary-value">3</div>
+      <div class="summary-sub">즉시 대응 필요</div>
+    </div>
+  </div>
+  <div class="summary-card ma">
+    <div class="summary-icon">🟠</div>
+    <div>
+      <div class="summary-label">Major</div>
+      <div class="summary-value">5</div>
+      <div class="summary-sub">중요 알람</div>
+    </div>
+  </div>
+  <div class="summary-card mi">
+    <div class="summary-icon">🟡</div>
+    <div>
+      <div class="summary-label">Minor</div>
+      <div class="summary-value">8</div>
+      <div class="summary-sub">경미한 알람</div>
+    </div>
+  </div>
+  <div class="summary-card no">
+    <div class="summary-icon">🔵</div>
+    <div>
+      <div class="summary-label">Normal</div>
+      <div class="summary-value">12</div>
+      <div class="summary-sub">정보성 알람</div>
+    </div>
+  </div>
+  <div class="summary-card ok">
+    <div class="summary-icon">🟢</div>
+    <div>
+      <div class="summary-label">완료 / 복구</div>
+      <div class="summary-value">21</div>
+      <div class="summary-sub">처리 완료</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN GRID ─────────────────────────── -->
+<div class="main-grid">
+
+  <!-- LEFT: 구역별 알림 현황 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="bullet cr"></div>
+        구역별 알림 현황
+      </div>
+      <span class="card-badge cr">6개 구역</span>
+    </div>
+    <div class="card-body">
+      <div class="zone-list">
+
+        <div class="zone-item cr">
+          <div>
+            <div class="zone-name">A구역 — 서버실</div>
+            <div class="zone-sub">화재 감지 · 2층 A-201</div>
+          </div>
+          <div class="zone-count">3<br><span>건</span></div>
+          <div class="status-pill cr">CRITICAL</div>
+        </div>
+
+        <div class="zone-item ma">
+          <div>
+            <div class="zone-name">B구역 — 전기실</div>
+            <div class="zone-sub">과부하 알람 · 지하 1층</div>
+          </div>
+          <div class="zone-count">2<br><span>건</span></div>
+          <div class="status-pill ma">MAJOR</div>
+        </div>
+
+        <div class="zone-item mi">
+          <div>
+            <div class="zone-name">C구역 — 로비</div>
+            <div class="zone-sub">출입 이상 감지 · 1층</div>
+          </div>
+          <div class="zone-count">4<br><span>건</span></div>
+          <div class="status-pill mi">MINOR</div>
+        </div>
+
+        <div class="zone-item no">
+          <div>
+            <div class="zone-name">D구역 — 옥상</div>
+            <div class="zone-sub">온도 임계값 초과 · 옥상</div>
+          </div>
+          <div class="zone-count">1<br><span>건</span></div>
+          <div class="status-pill no">NORMAL</div>
+        </div>
+
+        <div class="zone-item ok">
+          <div>
+            <div class="zone-name">E구역 — 주차장</div>
+            <div class="zone-sub">정상 운영 중</div>
+          </div>
+          <div class="zone-count">0<br><span>건</span></div>
+          <div class="status-pill ok">OK</div>
+        </div>
+
+        <div class="zone-item ok">
+          <div>
+            <div class="zone-name">F구역 — 회의실동</div>
+            <div class="zone-sub">정상 운영 중</div>
+          </div>
+          <div class="zone-count">0<br><span>건</span></div>
+          <div class="status-pill ok">OK</div>
+        </div>
+
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Mini bar chart -->
+      <div class="section-label">구역별 누적 이벤트 (오늘)</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;">
+          <span style="width:50px;color:var(--text-secondary);">A구역</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;">
+            <div style="width:80%;height:100%;background:linear-gradient(90deg,var(--cr),#fc6b7f);border-radius:10px;"></div>
+          </div>
+          <span style="color:var(--cr);font-weight:600;">24</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;">
+          <span style="width:50px;color:var(--text-secondary);">B구역</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;">
+            <div style="width:55%;height:100%;background:linear-gradient(90deg,var(--ma),#fda44a);border-radius:10px;"></div>
+          </div>
+          <span style="color:var(--ma);font-weight:600;">16</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;">
+          <span style="width:50px;color:var(--text-secondary);">C구역</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;">
+            <div style="width:45%;height:100%;background:linear-gradient(90deg,var(--mi),#fee86a);border-radius:10px;"></div>
+          </div>
+          <span style="color:var(--mi);font-weight:600;">13</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;">
+          <span style="width:50px;color:var(--text-secondary);">D구역</span>
+          <div style="flex:1;height:6px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;">
+            <div style="width:25%;height:100%;background:linear-gradient(90deg,var(--no),#5fd1ff);border-radius:10px;"></div>
+          </div>
+          <span style="color:var(--no);font-weight:600;">7</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: SOP 대응 상태 -->
+  <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="bullet cr"></div>
+          SOP 대응 상태
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:11px;color:var(--text-secondary);">진행 2건 · 대기 3건</span>
+          <span class="card-badge cr">활성</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="sop-panel">
+
+          <!-- Active SOP -->
+          <div>
+            <div class="section-label">🔴 긴급 대응 중</div>
+            <div class="sop-active-card">
+              <div class="sop-top">
+                <div class="sop-info">
+                  <div class="sop-type">SOP-001 · 화재 대응 절차</div>
+                  <div class="sop-name">서버실 화재 감지 대응</div>
+                  <div class="sop-location">📍 본관 2층 A-201 서버실</div>
+                </div>
+                <div class="sop-elapsed">
+                  <div class="sop-elapsed-label">경과시간</div>
+                  <div class="sop-elapsed-val" id="elapsed">07:32</div>
+                </div>
+              </div>
+              <div class="progress-bar" style="margin-bottom:12px;">
+                <div class="progress-fill cr" style="width:60%;"></div>
+              </div>
+              <div class="sop-steps">
+                <div class="step-row">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-text">
+                    <div class="s-title">화재경보 확인 및 초기 알림</div>
+                    <div class="s-sub">담당자: 김관제 · 09:12:05 완료</div>
+                  </div>
+                  <div class="step-status done">완료</div>
+                </div>
+                <div class="step-line done"></div>
+                <div class="step-row">
+                  <div class="step-dot done">✓</div>
+                  <div class="step-text">
+                    <div class="s-title">소방서 신고 및 대피 방송</div>
+                    <div class="s-sub">담당자: 이운영 · 09:13:20 완료</div>
+                  </div>
+                  <div class="step-status done">완료</div>
+                </div>
+                <div class="step-line done"></div>
+                <div class="step-row">
+                  <div class="step-dot active">3</div>
+                  <div class="step-text">
+                    <div class="s-title">현장 확인 및 초기 진압</div>
+                    <div class="s-sub">담당자: 박소방 · 진행 중</div>
+                  </div>
+                  <div class="step-status active">진행 중</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-row">
+                  <div class="step-dot pending">4</div>
+                  <div class="step-text">
+                    <div class="s-title">서버 전원 차단 및 보호 조치</div>
+                    <div class="s-sub">담당자: 최IT팀장</div>
+                  </div>
+                  <div class="step-status pending">대기</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-row">
+                  <div class="step-dot pending">5</div>
+                  <div class="step-text">
+                    <div class="s-title">피해 현황 파악 및 보고</div>
+                    <div class="s-sub">담당자: 관제팀장</div>
+                  </div>
+                  <div class="step-status pending">대기</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other SOPs -->
+          <div>
+            <div class="section-label" style="margin-top:4px;">기타 대응 현황</div>
+            <div class="sop-list">
+              <div class="sop-mini ma">
+                <div class="sop-mini-left">
+                  <div class="status-pill ma" style="display:inline-block;margin-bottom:6px;">SOP-004</div>
+                  <div class="sop-mini-name">전기실 과부하 조치</div>
+                  <div class="sop-mini-loc">📍 지하 1층 B구역 전기실</div>
+                  <div class="progress-bar mt-8"><div class="progress-fill ma" style="width:35%;"></div></div>
+                </div>
+                <div class="sop-mini-right">
+                  <div class="sop-mini-time">진행 04:15</div>
+                  <div class="sop-mini-pct">35%</div>
+                </div>
+              </div>
+              <div class="sop-mini ok">
+                <div class="sop-mini-left">
+                  <div class="status-pill ok" style="display:inline-block;margin-bottom:6px;">SOP-002</div>
+                  <div class="sop-mini-name">출입통제 구역 설정</div>
+                  <div class="sop-mini-loc">📍 본관 1층 로비 C구역</div>
+                  <div class="progress-bar mt-8"><div class="progress-fill ok" style="width:90%;"></div></div>
+                </div>
+                <div class="sop-mini-right">
+                  <div class="sop-mini-time">진행 12:40</div>
+                  <div class="sop-mini-pct">90%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: 실시간 CCTV 패널 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <div class="bullet no"></div>
+        실시간 CCTV
+      </div>
+      <span class="card-badge no">Live</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Main feature feed -->
+      <div class="section-label">🔴 이상 감지 — 주시 카메라</div>
+      <div class="cctv-feed alert" style="grid-column:span 2;aspect-ratio:16/9;margin-bottom:10px;">
+        <div class="cctv-bg"></div>
+        <div class="cctv-scanline"></div>
+        <div class="cctv-large-sim">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 60% 70%, rgba(243,47,80,0.12) 0%,transparent 70%);"></div>
+          <!-- simulated smoke/haze -->
+          <div style="position:absolute;bottom:20%;left:30%;width:45%;height:50%;background:radial-gradient(rgba(255,200,180,0.07),transparent 70%);border-radius:50%;filter:blur(8px);"></div>
+          <!-- figures -->
+          <div class="sim-figure" style="left:38%;width:10px;height:22px;"></div>
+          <div class="sim-figure" style="left:52%;width:10px;height:22px;"></div>
+          <!-- motion box -->
+          <div class="motion-box" style="left:32%;top:28%;width:38%;height:46%;"></div>
+        </div>
+        <div class="cctv-overlay">
+          <div class="cctv-top">
+            <div class="cctv-id">CAM-A201</div>
+            <div class="rec-dot">REC</div>
+          </div>
+          <div>
+            <div style="display:inline-block;background:rgba(243,47,80,0.85);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:4px;margin-bottom:4px;letter-spacing:0.06em;">⚠ 화재 연기 감지</div>
+            <div class="cctv-location">본관 2층 · 서버실 A-201</div>
+            <div class="cctv-time" id="camTime1">--:--:--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2×2 grid -->
+      <div class="cctv-grid">
+        <div class="cctv-feed">
+          <div class="cctv-bg"></div>
+          <div class="cctv-scanline"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(160deg,#0d1e22,#0a1518);"></div>
+          <div class="sim-figure" style="left:45%;width:8px;height:18px;"></div>
+          <div class="cctv-overlay">
+            <div class="cctv-top">
+              <div class="cctv-id">CAM-B101</div>
+              <div class="rec-dot">REC</div>
+            </div>
+            <div>
+              <div class="cctv-location">지하 1층 · 전기실</div>
+              <div class="cctv-time">정상 모니터링</div>
+            </div>
+          </div>
+        </div>
+        <div class="cctv-feed alert" style="animation-delay:0.4s;">
+          <div class="cctv-bg"></div>
+          <div class="cctv-scanline"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(160deg,#1a0d0d,#120a0a);"></div>
+          <div class="cctv-alert-overlay">
+            <div style="text-align:center;">
+              <div class="cctv-alert-tag">동작 감지</div>
+              <div style="font-size:9px;color:rgba(255,255,255,0.5);margin-top:4px;">비인가 구역</div>
+            </div>
+          </div>
+          <div class="cctv-overlay">
+            <div class="cctv-top">
+              <div class="cctv-id">CAM-C103</div>
+              <div class="rec-dot">REC</div>
+            </div>
+            <div>
+              <div class="cctv-location">1층 · 로비 비상구</div>
+              <div class="cctv-time">⚠ 이상 감지</div>
+            </div>
+          </div>
+        </div>
+        <div class="cctv-feed">
+          <div class="cctv-bg"></div>
+          <div class="cctv-scanline"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(160deg,#0d1b22,#0a1518);"></div>
+          <div class="cctv-overlay">
+            <div class="cctv-top">
+              <div class="cctv-id">CAM-D401</div>
+              <div class="rec-dot">REC</div>
+            </div>
+            <div>
+              <div class="cctv-location">옥상 · D구역</div>
+              <div class="cctv-time">정상 모니터링</div>
+            </div>
+          </div>
+        </div>
+        <div class="cctv-feed">
+          <div class="cctv-bg"></div>
+          <div class="cctv-scanline"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(160deg,#0d1e22,#0a1518);"></div>
+          <div class="cctv-overlay">
+            <div class="cctv-top">
+              <div class="cctv-id">CAM-E201</div>
+              <div class="rec-dot">REC</div>
+            </div>
+            <div>
+              <div class="cctv-location">지하 주차장 · E구역</div>
+              <div class="cctv-time">정상 모니터링</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--text-tertiary);">카메라 8/12 운영 중</span>
+        <span style="font-size:11px;color:var(--cr);">⚠ 이상 감지 2건</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── BOTTOM: 실시간 이벤트 로그 ─────────── -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">
+      <div class="bullet no" style="animation:pulse 1.2s infinite;"></div>
+      실시간 이벤트 로그
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="font-size:11px;color:var(--text-secondary);">오늘 총 49건</span>
+      <span class="card-badge no">실시간</span>
+    </div>
+  </div>
+  <div class="event-log">
+    <div class="event-row header-row">
+      <span>발생시각</span>
+      <span>구역</span>
+      <span>이벤트 유형</span>
+      <span>내용</span>
+      <span>담당자</span>
+      <span>상태</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:19:41</span>
+      <span class="event-zone" style="color:var(--cr);">A구역</span>
+      <span><span class="status-pill cr">CRITICAL</span></span>
+      <span class="event-desc">서버실 A-201 연기 농도 위험 수준 — 자동 스프링클러 작동</span>
+      <span class="event-owner">박소방</span>
+      <span class="event-new">● 진행 중</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:17:08</span>
+      <span class="event-zone" style="color:var(--cr);">A구역</span>
+      <span><span class="status-pill cr">CRITICAL</span></span>
+      <span class="event-desc">화재 감지 센서 FD-A201 트리거 — 경보 발령</span>
+      <span class="event-owner">이운영</span>
+      <span class="event-new" style="color:var(--ok);">● 처리 완료</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:14:53</span>
+      <span class="event-zone" style="color:var(--ma);">B구역</span>
+      <span><span class="status-pill ma">MAJOR</span></span>
+      <span class="event-desc">전기실 분전반 #3 과부하 — 차단기 trip 발생</span>
+      <span class="event-owner">최전기</span>
+      <span class="event-new" style="color:var(--ma);">● 진행 중</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:12:30</span>
+      <span class="event-zone" style="color:var(--mi);">C구역</span>
+      <span><span class="status-pill mi">MINOR</span></span>
+      <span class="event-desc">로비 비상구 도어 비인가 개방 감지 — CCTV CAM-C103 확인 중</span>
+      <span class="event-owner">김관제</span>
+      <span class="event-new" style="color:var(--mi);">● 확인 중</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:10:18</span>
+      <span class="event-zone" style="color:var(--no);">D구역</span>
+      <span><span class="status-pill no">NORMAL</span></span>
+      <span class="event-desc">옥상 외기 온도 43.2℃ 초과 — 임계값 알람 발생</span>
+      <span class="event-owner">자동처리</span>
+      <span class="event-new" style="color:var(--ok);">● 처리 완료</span>
+    </div>
+    <div class="event-row">
+      <span class="event-time">09:08:44</span>
+      <span class="event-zone" style="color:var(--ok);">E구역</span>
+      <span><span class="status-pill ok">OK</span></span>
+      <span class="event-desc">지하 주차장 환기팬 자동 점검 — 정상 복구</span>
+      <span class="event-owner">자동처리</span>
+      <span class="event-new" style="color:var(--ok);">● 정상</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = `${hh}:${mm}:${ss}`;
+    document.querySelectorAll('#camTime1').forEach(el => el.textContent = `${hh}:${mm}:${ss}`);
+    const days = ['일','월','화','수','목','금','토'];
+    const d = now;
+    document.getElementById('dateStr').textContent =
+      `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} (${days[d.getDay()]})`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Elapsed counter
+  let elapsedSec = 452;
+  function updateElapsed() {
+    elapsedSec++;
+    const m = String(Math.floor(elapsedSec/60)).padStart(2,'0');
+    const s = String(elapsedSec%60).padStart(2,'0');
+    document.getElementById('elapsed').textContent = `${m}:${s}`;
+  }
+  setInterval(updateElapsed, 1000);
+</script>
+</body>
+</html>

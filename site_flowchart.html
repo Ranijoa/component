@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 컴포넌트 허브 - 플로우 다이어그램</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f5f5f5;
+      padding: 40px 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 60px; color: #333; font-size: 28px; }
+
+    /* 최상단 홈 */
+    .home-box {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      border: 2px solid #4370ff;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 60px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .home-box h2 { font-size: 18px; color: #1565c0; margin-bottom: 5px; }
+    .home-box p { font-size: 14px; color: #0d47a1; }
+
+    /* 메인 플로우 컨테이너 */
+    .flow-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 40px;
+    }
+
+    /* 왼쪽: 컴포넌트 검색 플로우 */
+    .flow-left { }
+
+    /* 오른쪽: AI 생성 플로우 */
+    .flow-right { }
+
+    /* 플로우 박스 스타일 */
+    .flow-box {
+      background: white;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 30px;
+      position: relative;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .flow-box.browse {
+      background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+      border-color: #9c27b0;
+    }
+
+    .flow-box.detail {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+      border-color: #4caf50;
+    }
+
+    .flow-box.generator {
+      background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+      border-color: #ff9800;
+    }
+
+    .flow-box.result {
+      background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 100%);
+      border-color: #009688;
+    }
+
+    .flow-box.action {
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%);
+      border-color: #e91e63;
+    }
+
+    .flow-box h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #222;
+    }
+
+    .flow-box p {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    /* 화살표 */
+    .arrow-down {
+      text-align: center;
+      font-size: 24px;
+      color: #999;
+      margin-bottom: 20px;
+    }
+
+    .arrow-label {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      background: white;
+      padding: 2px 8px;
+      color: #666;
+    }
+
+    /* 상단 라벨 */
+    .flow-label {
+      position: absolute;
+      top: -30px;
+      left: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4370ff;
+    }
+
+    .flow-left .flow-label { color: #7c3aed; }
+    .flow-right .flow-label { color: #ff9900; }
+
+    /* 상세 정보 섹션 */
+    .details-section {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 30px;
+      margin-top: 40px;
+    }
+
+    .details-section h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: #333;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #4370ff;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .detail-item { }
+    .detail-item h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #4370ff;
+      margin-bottom: 10px;
+    }
+
+    .detail-item ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .detail-item li {
+      font-size: 13px;
+      color: #555;
+      line-height: 1.8;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .detail-item li:before {
+      content: "·";
+      position: absolute;
+      left: 0;
+      color: #4370ff;
+      font-weight: bold;
+    }
+
+    /* 상단 라인 연결 */
+    .connection-line {
+      position: absolute;
+      top: -45px;
+      width: 50%;
+      height: 45px;
+      border: 2px solid #ddd;
+      border-right: none;
+      border-top: none;
+    }
+
+    .connection-line.right {
+      right: 0;
+      border-left: none;
+      border-right: 2px solid #ddd;
+    }
+
+    /* 라벨 스타일 */
+    .label-left {
+      position: absolute;
+      top: -70px;
+      left: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #7c3aed;
+    }
+
+    .label-right {
+      position: absolute;
+      top: -70px;
+      right: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ff9900;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🏢 AI 컴포넌트 허브 - 서비스 플로우</h1>
+
+  <!-- 홈 박스 -->
+  <div class="home-box">
+    <h2>홈 / 랜딩</h2>
+    <p>검색창 + 세 가지 진입점</p>
+  </div>
+
+  <!-- 메인 플로우 -->
+  <div class="flow-container">
+
+    <!-- 왼쪽: 컴포넌트 검색 -->
+    <div class="flow-left">
+      <div style="position: relative; margin-top: 0;">
+        <div class="label-left">① 컴포넌트 검색</div>
+
+        <div class="flow-box browse">
+          <h3>검색 / 브라우저</h3>
+          <p>필터 패널 + 컴포넌트 그리드<br>
+          (템플릿 탐색 / 컴포넌트 탐색)</p>
+        </div>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <div class="flow-box detail">
+        <h3>컴포넌트 상세</h3>
+        <p>미리보기 + 스펙 + 다운로드</p>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <div class="flow-box action">
+        <h3>다운로드 / 내보내기</h3>
+        <p>Figma, SVG, PNG 형식</p>
+      </div>
+
+      <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border-left: 3px solid #7c3aed;">
+        <p style="font-size: 12px; color: #666; margin-bottom: 8px;"><strong>필터 구조 (검색 페이지 내부)</strong></p>
+        <ul style="font-size: 12px; color: #666; padding-left: 15px; line-height: 1.6;">
+          <li>솔루션군: IBSILON / eCOBIT / REBIT / SABIT / LOBIT...</li>
+          <li>유형: 2D / 3D / 배경 / 패널</li>
+          <li>버튼/네비게이션/차트</li>
+          <li>템플릿 / 단위 컴포넌트</li>
+          <li>태그 / 키워드 검색</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 오른쪽: AI 생성 -->
+    <div class="flow-right">
+      <div style="position: relative; margin-top: 0;">
+        <div class="label-right">② AI 생성</div>
+
+        <div class="flow-box generator">
+          <h3>AI 화면 생성기</h3>
+          <p>자연어 입력 → 화면 제안</p>
+        </div>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <div class="flow-box result">
+        <h3>AI 생성 결과</h3>
+        <p>레이아웃 제안 + 컴포넌트 매핑</p>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <div class="flow-box action">
+        <h3>프로젝트 저장 / 내보내기</h3>
+        <p>작업 저장 및 공유</p>
+      </div>
+
+      <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px; border-left: 3px solid #ff9900;">
+        <p style="font-size: 12px; color: #666; margin-bottom: 8px;"><strong>AI 생성 출력물</strong></p>
+        <ul style="font-size: 12px; color: #666; padding-left: 15px; line-height: 1.6;">
+          <li>자연어 입력 프롬프트</li>
+          <li>산업 / 도메인 자동 감지</li>
+          <li>레이아웃 템플릿 매핑</li>
+          <li>컴포넌트 자동 배치 제안</li>
+          <li>수정 → 저장 → 내보내기</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 상세 정보 -->
+  <div class="details-section">
+    <h3>📊 주요 특징</h3>
+    <div class="details-grid">
+      <div class="detail-item">
+        <h4>🎨 컴포넌트 라이브러리</h4>
+        <ul>
+          <li>500+ 3D 컴포넌트 (Power, HVAC, Equipment...)</li>
+          <li>100+ Solution Template (실제 대시보드)</li>
+          <li>50+ 2D 심볼 (SY, 배지, 포인터)</li>
+          <li>25+ 2D 배경 이미지</li>
+          <li>동적 필터 + 검색 기능</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>✦ AI 기반 생성</h4>
+        <ul>
+          <li>자연어 입력 → 자동 설계</li>
+          <li>산업별 템플릿 제안</li>
+          <li>레이아웃 최적화</li>
+          <li>실시간 미리보기</li>
+          <li>Figma / SVG 내보내기</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>🔗 네비게이션</h4>
+        <ul>
+          <li>홈 → 템플릿 탐색 → 상세보기</li>
+          <li>홈 → 컴포넌트 탐색 → 상세보기</li>
+          <li>상세보기 ↔ 검색 (동적 경로)</li>
+          <li>상세보기 → AI 생성 연계</li>
+          <li>모든 페이지에서 검색 가능</li>
+        </ul>
+      </div>
+
+      <div class="detail-item">
+        <h4>📈 데이터 구조</h4>
+        <ul>
+          <li>ID 1000~: 3D 컴포넌트</li>
+          <li>ID 5000~: Solution Template</li>
+          <li>ID 8000~: 2D 배경</li>
+          <li>ID 9000~: 2D 심볼</li>
+          <li>메타데이터: 솔루션/카테고리/태그</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

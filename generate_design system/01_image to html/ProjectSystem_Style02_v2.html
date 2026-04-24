@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로젝트 시스템 현황 - Style 02</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', '나눔고딕', sans-serif;
+            background: linear-gradient(135deg, #0a1929 0%, #1a2332 100%);
+            color: #e0f7ff;
+            padding: 15px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1800px; margin: 0 auto; }
+
+        .header {
+            background: rgba(26, 35, 50, 0.95);
+            border-top: 4px solid #00d4ff;
+            border-bottom: 2px solid #00d4ff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 16px;
+            color: #00d4ff;
+            text-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .timestamp {
+            font-size: 11px;
+            color: #00ffff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            color: #00ffff;
+            margin-bottom: 12px;
+            padding-left: 8px;
+            border-left: 3px solid #00d4ff;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* 섹션 1: AP Server & FTP Server */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .server-card {
+            background: rgba(26, 35, 50, 0.95);
+            border-left: 3px solid #00d4ff;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .server-card-title {
+            font-size: 11px;
+            color: #00ffff;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .server-metrics {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+
+        .metric-item {
+            flex: 1;
+        }
+
+        .metric-label {
+            font-size: 9px;
+            color: #00d4ff;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .metric-bar {
+            height: 5px;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .metric-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #00ffff);
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+        }
+
+        .metric-value {
+            font-size: 14px;
+            color: #00d4ff;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+        }
+
+        .metric-unit {
+            font-size: 9px;
+            color: #00ffff;
+            margin-left: 2px;
+        }
+
+        .chart-line {
+            height: 80px;
+            background: rgba(10, 25, 41, 0.8);
+            border-radius: 4px;
+            margin-top: 10px;
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 8px;
+            gap: 4px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #00d4ff, rgba(0, 212, 255, 0.3));
+            border-radius: 2px;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .chart-peak {
+            font-size: 8px;
+            color: #ffaa00;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* 섹션 2: VDI, NAS, FTP, 파일공유 - 4개 카드 */
+        .grid-4col {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-card {
+            background: rgba(26, 35, 50, 0.95);
+            border-left: 3px solid #00d4ff;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .info-card-title {
+            font-size: 11px;
+            color: #00ffff;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .pie-chart {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+            position: relative;
+            background: conic-gradient(
+                from 0deg,
+                #00d4ff 0deg 160deg,
+                #ffc107 160deg 200deg,
+                #ff9800 200deg 240deg,
+                transparent 240deg
+            );
+        }
+
+        .pie-legend {
+            font-size: 9px;
+            color: #00ffff;
+            line-height: 1.4;
+        }
+
+        .pie-value {
+            font-size: 13px;
+            color: #00d4ff;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 8px;
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+        }
+
+        /* 섹션 3: 프로젝트 운영 현황 - 가로 배열 */
+        .project-status {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            background: rgba(26, 35, 50, 0.95);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 10px 8px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+
+        .badge-label {
+            font-size: 9px;
+            color: #00ffff;
+            margin-bottom: 6px;
+        }
+
+        .badge-value {
+            font-size: 15px;
+            color: #00d4ff;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+        }
+
+        /* 섹션 4: 채널 정보공유 & 만기도래 - 2열 */
+        .grid-2row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .info-section {
+            background: rgba(26, 35, 50, 0.95);
+            border-left: 3px solid #00d4ff;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+        }
+
+        .info-section-title {
+            font-size: 11px;
+            color: #00ffff;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .pie-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+        }
+
+        .pie-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .pie-group-label {
+            font-size: 9px;
+            color: #00d4ff;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .pie-small {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+            margin-bottom: 8px;
+            background: conic-gradient(
+                from 0deg,
+                #00d4ff 0deg 160deg,
+                #ffc107 160deg 200deg,
+                #ff9800 200deg 240deg,
+                transparent 240deg
+            );
+        }
+
+        .pie-small-value {
+            font-size: 12px;
+            color: #00d4ff;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .project-row {
+            background: rgba(10, 25, 41, 0.8);
+            border-left: 2px solid #00d4ff;
+            padding: 8px 10px;
+            border-radius: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(0, 212, 255, 0.1);
+            font-size: 10px;
+        }
+
+        .project-info {
+            flex: 1;
+        }
+
+        .project-name {
+            color: #e0f7ff;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .project-manager {
+            color: #00ffff;
+            font-size: 9px;
+        }
+
+        .project-status-badge {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .badge-good {
+            background: rgba(0, 255, 136, 0.2);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .badge-warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 170, 0, 0.3);
+        }
+
+        .badge-critical {
+            background: rgba(200, 100, 100, 0.2);
+            color: #ffb3b3;
+            border: 1px solid rgba(200, 100, 100, 0.3);
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 9px;
+            color: #00ffff;
+            opacity: 0.5;
+            padding: 15px;
+        }
+
+        @media (max-width: 1400px) {
+            .grid-4col {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .project-status {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <h1>● 프로젝트 시스템 현황</h1>
+            <div class="timestamp">2020-08-25 09:00:00</div>
+        </div>
+
+        <!-- 섹션 1: AP Server & FTP Server -->
+        <div class="section">
+            <div class="section-title">● 프로젝트 시스템 현황</div>
+            <div class="grid-2col">
+                <!-- AP Server -->
+                <div class="server-card">
+                    <div class="server-card-title">● AP Server</div>
+                    <div class="server-metrics">
+                        <div class="metric-item">
+                            <div class="metric-label">CPU</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 42%;"></div></div>
+                            <div><span class="metric-value">42</span><span class="metric-unit">%</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">MEM</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 31%;"></div></div>
+                            <div><span class="metric-value">31</span><span class="metric-unit">%</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">DISK</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 28%;"></div></div>
+                            <div><span class="metric-value">28</span><span class="metric-unit">%</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-line">
+                        <div class="chart-bar" style="height: 30%;"></div>
+                        <div class="chart-bar" style="height: 50%;"></div>
+                        <div class="chart-bar" style="height: 40%;"></div>
+                        <div class="chart-bar" style="height: 70%;"></div>
+                        <div class="chart-bar" style="height: 85%;"></div>
+                        <div class="chart-bar" style="height: 60%;"></div>
+                    </div>
+                    <div class="chart-peak">Peak time : 14:34</div>
+                </div>
+
+                <!-- FTP Server -->
+                <div class="server-card">
+                    <div class="server-card-title">● FTP Server</div>
+                    <div class="server-metrics">
+                        <div class="metric-item">
+                            <div class="metric-label">CPU</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 20%;"></div></div>
+                            <div><span class="metric-value">20</span><span class="metric-unit">%</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">MEM</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 41%;"></div></div>
+                            <div><span class="metric-value">41</span><span class="metric-unit">%</span></div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-label">DISK</div>
+                            <div class="metric-bar"><div class="metric-bar-fill" style="width: 56%;"></div></div>
+                            <div><span class="metric-value">56</span><span class="metric-unit">%</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-line">
+                        <div class="chart-bar" style="height: 35%;"></div>
+                        <div class="chart-bar" style="height: 55%;"></div>
+                        <div class="chart-bar" style="height: 42%;"></div>
+                        <div class="chart-bar" style="height: 72%;"></div>
+                        <div class="chart-bar" style="height: 80%;"></div>
+                        <div class="chart-bar" style="height: 50%;"></div>
+                    </div>
+                    <div class="chart-peak">Peak time : 14:34</div>
+                </div>
+            </div>
+
+            <!-- VDI, NAS, FTP, 파일공유 -->
+            <div class="grid-4col">
+                <div class="info-card">
+                    <div class="info-card-title">● VDI 계정 현황</div>
+                    <div class="pie-chart"></div>
+                    <div class="pie-legend">
+                        <div>전체&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">184</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                        <div>사용 중&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">40</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                        <div>사용 가능수&nbsp;<span style="color: #00d4ff; font-weight: 700;">144</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                    </div>
+                    <div style="font-size: 8px; color: #00ffff; margin-top: 6px; text-align: center;">(가)프로세스 정보 : 성공 · 운영 · 작제</div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-title">● NAS 용량 현황</div>
+                    <div class="pie-chart"></div>
+                    <div class="pie-legend">
+                        <div>전체 용량&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">184</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                        <div>사용 용량&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">40</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                        <div>사용가능 용량&nbsp;<span style="color: #00d4ff; font-weight: 700;">144</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-title">● FTP 계정 현황</div>
+                    <div class="pie-chart"></div>
+                    <div class="pie-legend">
+                        <div>사용&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">40</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                        <div>미사용&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">144</span><span style="font-size: 8px;">&nbsp;개</span></div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card-title">● 파일공유 현황</div>
+                    <div class="pie-chart"></div>
+                    <div class="pie-legend">
+                        <div>사용&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">40</span><span style="font-size: 8px;">&nbsp;건</span></div>
+                        <div>미사용&nbsp;&nbsp;&nbsp;<span style="color: #00d4ff; font-weight: 700;">144</span><span style="font-size: 8px;">&nbsp;건</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 2: 프로젝트 운영 현황 -->
+        <div class="section">
+            <div class="section-title">● 프로젝트 운영 현황</div>
+            <div class="project-status">
+                <div class="status-badge">
+                    <div class="badge-label">프로젝트 신청</div>
+                    <div class="badge-value">5</div>
+                    <div style="font-size: 8px; color: #00ffff;">권</div>
+                </div>
+                <div class="status-badge">
+                    <div class="badge-label">프로젝트 승인</div>
+                    <div class="badge-value">15</div>
+                    <div style="font-size: 8px; color: #00ffff;">권</div>
+                </div>
+                <div class="status-badge">
+                    <div class="badge-label">협업채널</div>
+                    <div class="badge-value">19</div>
+                    <div style="font-size: 8px; color: #00ffff;">건</div>
+                </div>
+                <div class="status-badge">
+                    <div class="badge-label">정보공유</div>
+                    <div class="badge-value">2.1</div>
+                    <div style="font-size: 8px; color: #00ffff;">GB</div>
+                </div>
+                <div class="status-badge">
+                    <div class="badge-label">패기활인산 장구</div>
+                    <div class="badge-value">12</div>
+                    <div style="font-size: 8px; color: #00ffff;">%</div>
+                </div>
+                <div class="status-badge">
+                    <div class="badge-label">프로젝트 종료</div>
+                    <div class="badge-value">3</div>
+                    <div style="font-size: 8px; color: #00ffff;">권</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 섹션 3: 채널 정보공유 & 만기도래 -->
+        <div class="grid-2row">
+            <!-- 채널 정보공유 현황 (24시간) -->
+            <div class="info-section">
+                <div class="info-section-title">● 채널 정보공유 현황 (24시간)</div>
+
+                <div class="pie-group">
+                    <div class="pie-group-label">정보공유신규</div>
+                    <div class="pie-small"></div>
+                    <div class="pie-small-value">총 : 10 건</div>
+                </div>
+
+                <div class="pie-group">
+                    <div class="pie-group-label">정보공유 용량</div>
+                    <div class="pie-small"></div>
+                    <div class="pie-small-value">총 : 1.2 GB</div>
+                </div>
+
+                <div class="pie-group">
+                    <div class="pie-group-label">미장구 현황</div>
+                    <div class="pie-small"></div>
+                    <div class="pie-small-value">대상 : 78 건</div>
+                </div>
+            </div>
+
+            <!-- 만기도래 프로젝트 -->
+            <div class="info-section">
+                <div class="info-section-title">● 만기도래 프로젝트</div>
+                <div class="project-list">
+                    <div class="project-row">
+                        <div class="project-info">
+                            <div class="project-name">HyGate pro</div>
+                            <div class="project-manager">종강욱</div>
+                        </div>
+                        <div class="project-status-badge badge-good">4건</div>
+                    </div>
+                    <div class="project-row">
+                        <div class="project-info">
+                            <div class="project-name">NW Security proj</div>
+                            <div class="project-manager">유광순</div>
+                        </div>
+                        <div class="project-status-badge badge-warning">6건</div>
+                    </div>
+                    <div class="project-row">
+                        <div class="project-info">
+                            <div class="project-name">HyGate2 proj</div>
+                            <div class="project-manager">윤석길</div>
+                        </div>
+                        <div class="project-status-badge badge-good">2건</div>
+                    </div>
+                    <div class="project-row">
+                        <div class="project-info">
+                            <div class="project-name">HyGate3 proj</div>
+                            <div class="project-manager">김정복</div>
+                        </div>
+                        <div class="project-status-badge badge-critical">1건</div>
+                    </div>
+                    <div class="project-row">
+                        <div class="project-info">
+                            <div class="project-name">HyGate4 proj</div>
+                            <div class="project-manager">종강욱</div>
+                        </div>
+                        <div class="project-status-badge badge-good">2건</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            원본 UI 설계서 레이아웃 동일 적용 | Style 02 (진네이비 + 시안 글로우) | 부드러운 파이차트 색상
+        </div>
+    </div>
+</body>
+</html>

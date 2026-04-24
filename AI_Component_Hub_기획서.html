@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Component Hub — 전략 기획서</title>
+<style>
+  :root {
+    --blue: #4370ff;
+    --green: #44cc16;
+    --orange: #ff9900;
+    --dark: #0d1b3e;
+    --gray1: #f4f6fb;
+    --gray2: #e8ecf5;
+    --gray3: #8a96b0;
+    --text: #1a2340;
+    --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: var(--white);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--gray2);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 60px;
+  }
+  .nav-logo { font-size: 15px; font-weight: 700; color: var(--blue); letter-spacing: -0.5px; }
+  .nav-logo span { color: var(--gray3); font-weight: 400; margin-left: 8px; font-size: 13px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { font-size: 13px; color: var(--gray3); text-decoration: none; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--blue); }
+
+  /* ── SECTIONS ── */
+  section { padding: 100px 0; }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 48px; }
+  .sec-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 16px;
+  }
+  .sec-title {
+    font-size: 40px; font-weight: 800; line-height: 1.2; color: var(--dark);
+    letter-spacing: -1px; margin-bottom: 20px;
+  }
+  .sec-title em { color: var(--blue); font-style: normal; }
+  .sec-desc { font-size: 17px; color: var(--gray3); line-height: 1.8; max-width: 640px; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(145deg, #f0f4ff 0%, #ffffff 60%);
+    display: flex; align-items: center;
+    padding-top: 60px;
+    position: relative; overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; top: -200px; right: -200px;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(67,112,255,0.08) 0%, transparent 70%);
+  }
+  .hero-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(67,112,255,0.08); border: 1px solid rgba(67,112,255,0.2);
+    border-radius: 100px; padding: 6px 16px;
+    font-size: 13px; font-weight: 600; color: var(--blue); margin-bottom: 28px;
+  }
+  .hero-tag::before { content: '●'; font-size: 8px; color: var(--green); }
+  .hero-h1 { font-size: 52px; font-weight: 900; line-height: 1.1; letter-spacing: -2px; margin-bottom: 24px; color: var(--dark); }
+  .hero-h1 .hl { color: var(--blue); }
+  .hero-sub { font-size: 18px; color: var(--gray3); line-height: 1.8; margin-bottom: 40px; }
+  .hero-meta { display: flex; gap: 32px; }
+  .hero-meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .hero-meta-item strong { font-size: 22px; font-weight: 800; color: var(--blue); }
+  .hero-meta-item span { font-size: 12px; color: var(--gray3); }
+  .hero-visual {
+    background: var(--white);
+    border-radius: 20px;
+    border: 1px solid var(--gray2);
+    box-shadow: 0 24px 80px rgba(67,112,255,0.10);
+    padding: 32px;
+    aspect-ratio: 1;
+    display: flex; flex-direction: column; gap: 16px;
+    justify-content: center;
+  }
+  .vis-row { display: flex; gap: 12px; }
+  .vis-card {
+    flex: 1; border-radius: 12px; padding: 16px 14px;
+    font-size: 12px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .vis-card.blue { background: rgba(67,112,255,0.08); color: var(--blue); border: 1px solid rgba(67,112,255,0.15); }
+  .vis-card.green { background: rgba(68,204,22,0.08); color: #2ea600; border: 1px solid rgba(68,204,22,0.2); }
+  .vis-card.orange { background: rgba(255,153,0,0.08); color: #cc7a00; border: 1px solid rgba(255,153,0,0.2); }
+  .vis-card.gray { background: var(--gray1); color: var(--gray3); border: 1px solid var(--gray2); }
+  .vis-card-icon { font-size: 22px; margin-bottom: 8px; }
+  .vis-card-label { font-size: 11px; font-weight: 600; opacity: 0.7; margin-bottom: 2px; }
+  .vis-card-val { font-size: 18px; font-weight: 800; }
+  .vis-divider { height: 1px; background: var(--gray2); }
+
+  /* ── PROBLEM ── */
+  #problem { background: var(--gray1); }
+  .problem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .problem-card {
+    background: var(--white); border-radius: 16px;
+    border: 1px solid var(--gray2);
+    padding: 32px 28px;
+  }
+  .problem-icon { font-size: 32px; margin-bottom: 16px; }
+  .problem-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; color: var(--dark); }
+  .problem-desc { font-size: 14px; color: var(--gray3); line-height: 1.7; }
+  .arrow-row {
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    margin-top: 48px;
+  }
+  .arrow-box {
+    background: var(--white); border: 1px solid var(--gray2); border-radius: 12px;
+    padding: 16px 24px; font-size: 14px; font-weight: 600; color: var(--gray3);
+    text-align: center;
+  }
+  .arrow-center {
+    background: var(--blue); color: var(--white);
+    border-radius: 12px; padding: 16px 32px;
+    font-size: 15px; font-weight: 800;
+  }
+  .arrow { font-size: 24px; color: var(--blue); }
+
+  /* ── CONCEPT ── */
+  #concept {}
+  .concept-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; margin-top: 56px; }
+  .concept-features { display: flex; flex-direction: column; gap: 20px; }
+  .feature-item {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 24px; border-radius: 14px;
+    border: 1px solid var(--gray2);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .feature-item:hover { box-shadow: 0 8px 32px rgba(67,112,255,0.10); border-color: rgba(67,112,255,0.25); }
+  .feature-num {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; flex-shrink: 0;
+  }
+  .feature-num.n1 { background: rgba(67,112,255,0.1); color: var(--blue); }
+  .feature-num.n2 { background: rgba(68,204,22,0.1); color: #2ea600; }
+  .feature-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--dark); }
+  .feature-desc { font-size: 14px; color: var(--gray3); line-height: 1.7; }
+  .concept-right {}
+  .source-title { font-size: 13px; font-weight: 700; color: var(--gray3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; }
+  .source-chips { display: flex; flex-direction: column; gap: 12px; }
+  .source-chip {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px; border-radius: 14px;
+    border: 1px solid var(--gray2); background: var(--gray1);
+  }
+  .source-chip-icon { font-size: 28px; }
+  .source-chip-info strong { display: block; font-size: 15px; font-weight: 700; color: var(--dark); }
+  .source-chip-info span { font-size: 13px; color: var(--gray3); }
+
+  /* ── PROCESS ── */
+  #process { background: var(--gray1); }
+  .process-diagram { margin-top: 56px; }
+  .process-title-sm { font-size: 13px; font-weight: 700; color: var(--gray3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 28px; }
+
+  /* Main flow */
+  .flow-main {
+    display: flex; align-items: stretch; gap: 0;
+    background: var(--white); border-radius: 20px;
+    border: 1px solid var(--gray2);
+    overflow: hidden; margin-bottom: 32px;
+  }
+  .flow-step {
+    flex: 1; padding: 28px 24px; text-align: center;
+    border-right: 1px solid var(--gray2);
+    position: relative;
+  }
+  .flow-step:last-child { border-right: none; }
+  .flow-step-icon { font-size: 28px; margin-bottom: 10px; }
+  .flow-step-title { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .flow-step-sub { font-size: 12px; color: var(--gray3); line-height: 1.6; }
+  .flow-step.accent { background: rgba(67,112,255,0.05); }
+  .flow-step.accent .flow-step-title { color: var(--blue); }
+  .flow-arrow {
+    width: 32px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: var(--blue);
+    border-right: 1px solid var(--gray2);
+    background: var(--gray1);
+  }
+
+  /* Extended flow */
+  .flow-extended { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .ext-card {
+    background: var(--white); border: 1px solid var(--gray2);
+    border-radius: 14px; padding: 24px 20px;
+    position: relative; overflow: hidden;
+  }
+  .ext-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .ext-card.ec1::before { background: var(--blue); }
+  .ext-card.ec2::before { background: var(--green); }
+  .ext-card.ec3::before { background: var(--orange); }
+  .ext-card.ec4::before { background: #a855f7; }
+  .ext-icon { font-size: 24px; margin-bottom: 12px; }
+  .ext-title { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 6px; }
+  .ext-items { list-style: none; }
+  .ext-items li { font-size: 12px; color: var(--gray3); line-height: 1.8; padding-left: 14px; position: relative; }
+  .ext-items li::before { content: '·'; position: absolute; left: 4px; color: var(--blue); font-size: 16px; line-height: 1.4; }
+
+  /* ── SITEMAP ── */
+  #sitemap {}
+  .sitemap-wrap { margin-top: 56px; }
+  .sitemap-root {
+    background: var(--blue); color: var(--white);
+    border-radius: 14px; padding: 20px 32px;
+    text-align: center; font-size: 17px; font-weight: 800;
+    margin-bottom: 0; display: inline-block;
+    width: 100%;
+  }
+  .sitemap-connector { display: flex; justify-content: center; }
+  .sitemap-connector-line { width: 2px; height: 32px; background: var(--blue); }
+  .sitemap-cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+  .sitemap-col {}
+  .sitemap-col-head {
+    border-radius: 12px; padding: 16px; text-align: center;
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+    border: 2px solid transparent;
+  }
+  .sitemap-col-head.h1 { background: rgba(67,112,255,0.1); color: var(--blue); border-color: rgba(67,112,255,0.2); }
+  .sitemap-col-head.h2 { background: rgba(68,204,22,0.1); color: #2ea600; border-color: rgba(68,204,22,0.2); }
+  .sitemap-col-head.h3 { background: rgba(255,153,0,0.1); color: #cc7a00; border-color: rgba(255,153,0,0.2); }
+  .sitemap-col-head.h4 { background: rgba(168,85,247,0.1); color: #7c3aed; border-color: rgba(168,85,247,0.2); }
+  .sitemap-col-head.h5 { background: var(--gray1); color: var(--gray3); border-color: var(--gray2); }
+  .sitemap-col-line { width: 2px; height: 12px; background: var(--gray2); margin: 0 auto 10px; }
+  .sitemap-items { display: flex; flex-direction: column; gap: 8px; }
+  .sitemap-item {
+    background: var(--white); border: 1px solid var(--gray2);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 12px; color: var(--gray3); text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ── ROADMAP ── */
+  #roadmap { background: var(--gray1); }
+  .roadmap-wrap { margin-top: 56px; }
+  .phase-row { display: grid; grid-template-columns: 120px 1fr; gap: 0; margin-bottom: 2px; }
+  .phase-label {
+    padding: 20px 20px; display: flex; align-items: center;
+    font-size: 13px; font-weight: 800; letter-spacing: -0.3px;
+    border-radius: 12px 0 0 12px;
+  }
+  .phase-label.p1 { background: var(--blue); color: var(--white); }
+  .phase-label.p2 { background: #2ea600; color: var(--white); }
+  .phase-label.p3 { background: var(--orange); color: var(--white); }
+  .phase-label.p4 { background: #7c3aed; color: var(--white); }
+  .phase-content {
+    background: var(--white); border: 1px solid var(--gray2); border-left: none;
+    border-radius: 0 12px 12px 0; padding: 20px 24px;
+    display: flex; gap: 32px; align-items: center;
+    margin-bottom: 0;
+  }
+  .phase-period { font-size: 12px; color: var(--gray3); font-weight: 600; white-space: nowrap; }
+  .phase-tasks { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+  .phase-task {
+    background: var(--gray1); border-radius: 6px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .phase-gap { height: 8px; }
+
+  /* ── VALUE ── */
+  #value { }
+  .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .value-card {
+    border-radius: 18px; padding: 36px 28px;
+    position: relative; overflow: hidden;
+  }
+  .value-card.vc1 { background: linear-gradient(135deg, #e8efff 0%, #f0f4ff 100%); border: 1px solid rgba(67,112,255,0.15); }
+  .value-card.vc2 { background: linear-gradient(135deg, #e8f8e0 0%, #f4fdf0 100%); border: 1px solid rgba(68,204,22,0.15); }
+  .value-card.vc3 { background: linear-gradient(135deg, #fff3e0 0%, #fff9f0 100%); border: 1px solid rgba(255,153,0,0.15); }
+  .value-icon { font-size: 36px; margin-bottom: 16px; }
+  .value-title { font-size: 18px; font-weight: 800; color: var(--dark); margin-bottom: 10px; }
+  .value-desc { font-size: 14px; color: var(--gray3); line-height: 1.8; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.4);
+    padding: 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-brand { font-size: 20px; font-weight: 900; color: var(--white); letter-spacing: -0.5px; }
+  .footer-brand span { color: var(--blue); }
+  .footer-info { font-size: 13px; line-height: 1.8; text-align: right; }
+
+  /* ── DIVIDER ── */
+  .section-divider { height: 1px; background: var(--gray2); margin: 0 48px; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block; padding: 4px 12px; border-radius: 100px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  }
+  .badge.blue { background: rgba(67,112,255,0.1); color: var(--blue); }
+  .badge.orange { background: rgba(255,153,0,0.1); color: #cc7a00; }
+
+  /* connecting lines between sitemap header and connector */
+  .connector-top-row {
+    display: flex; justify-content: center;
+    height: 32px;
+    position: relative; margin-bottom: 0;
+  }
+  .connector-top-row .vert { width: 2px; background: var(--blue); }
+  .connector-horiz-row {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 16px; margin-bottom: 0;
+  }
+  .connector-horiz-row .ch {
+    height: 2px; background: var(--gray2);
+    margin: 0 auto;
+    width: 50%;
+  }
+  .connector-horiz-row .ch.first { margin-left: auto; margin-right: 0; }
+  .connector-horiz-row .ch.last { margin-right: auto; margin-left: 0; }
+  .connector-down-row {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 16px; height: 20px;
+  }
+  .connector-down-row .cd { width: 2px; height: 100%; background: var(--gray2); margin: 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">AI Component Hub <span>전략 기획서 · 2026</span></div>
+  <div class="nav-links">
+    <a href="#problem">배경</a>
+    <a href="#concept">핵심 기능</a>
+    <a href="#process">프로세스</a>
+    <a href="#sitemap">구성도</a>
+    <a href="#roadmap">로드맵</a>
+    <a href="#value">기대 효과</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-tag">Bit-Hub Ecosystem · 전략 신규 과제</div>
+        <h1 class="hero-h1">20년 자산을<br><span class="hl">AI가 잇는다</span></h1>
+        <p class="hero-sub">축적된 컴포넌트 자산을 AI로 검색·재조합·생성하여<br>솔루션 개발 속도와 품질을 혁신합니다.</p>
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <strong>20+</strong>
+            <span>연간 축적 자산</span>
+          </div>
+          <div class="hero-meta-item">
+            <strong>3종</strong>
+            <span>소스 타입</span>
+          </div>
+          <div class="hero-meta-item">
+            <strong>∞</strong>
+            <span>AI 생성 확장</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="vis-row">
+          <div class="vis-card blue">
+            <div class="vis-card-icon">🧩</div>
+            <div class="vis-card-label">템플릿</div>
+            <div class="vis-card-val">Templates</div>
+          </div>
+          <div class="vis-card green">
+            <div class="vis-card-icon">⬡</div>
+            <div class="vis-card-label">2D 컴포넌트</div>
+            <div class="vis-card-val">2D Comp.</div>
+          </div>
+        </div>
+        <div class="vis-row">
+          <div class="vis-card orange">
+            <div class="vis-card-icon">🔷</div>
+            <div class="vis-card-label">3D 컴포넌트</div>
+            <div class="vis-card-val">3D Comp.</div>
+          </div>
+          <div class="vis-card gray">
+            <div class="vis-card-icon">✨</div>
+            <div class="vis-card-label">AI 생성</div>
+            <div class="vis-card-val">Generate</div>
+          </div>
+        </div>
+        <div class="vis-divider"></div>
+        <div style="text-align:center; padding: 12px 0 4px;">
+          <div style="font-size:13px; font-weight:700; color:var(--blue);">AI Component Hub</div>
+          <div style="font-size:12px; color:var(--gray3);">지식자산 재활용 → 새로운 가치 창출</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="sec-label">Problem · 배경</div>
+    <h2 class="sec-title">자산은 쌓였다.<br><em>재사용되지 않을 뿐.</em></h2>
+    <p class="sec-desc">20년간 수백 개의 프로젝트에서 고도화된 디자인·기능 자산이 존재합니다.<br>하지만 찾을 수 없고, 쓸 수 없고, 공유되지 않습니다.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">📦</div>
+        <div class="problem-title">파편화된 자산</div>
+        <div class="problem-desc">프로젝트별 폴더에 묻혀 있어 검색·탐색이 불가능한 방대한 컴포넌트들</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔁</div>
+        <div class="problem-title">반복되는 재개발</div>
+        <div class="problem-desc">기존 자산을 모르기 때문에 유사 컴포넌트를 매번 처음부터 개발하는 비효율</div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🚫</div>
+        <div class="problem-title">표준화 부재</div>
+        <div class="problem-desc">카테고리·명칭·규격이 제각각이라 파트너·내부팀 간 활용 기준이 없음</div>
+      </div>
+    </div>
+    <div class="arrow-row">
+      <div class="arrow-box">자산이 잠자고 있다</div>
+      <div class="arrow">→</div>
+      <div class="arrow-center">AI Component Hub</div>
+      <div class="arrow">→</div>
+      <div class="arrow-box">자산이 살아 움직인다</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCEPT -->
+<section id="concept">
+  <div class="container">
+    <div class="sec-label">Concept · 핵심 기능</div>
+    <h2 class="sec-title"><em>2가지 핵심 엔진</em>으로<br>자산을 순환시킨다</h2>
+    <div class="concept-wrap">
+      <div class="concept-features">
+        <div class="feature-item">
+          <div class="feature-num n1">01</div>
+          <div>
+            <div class="feature-title">자산 허브 — 조회 · 검색</div>
+            <div class="feature-desc">축적된 템플릿·컴포넌트를 카테고리·태그·키워드로 빠르게 탐색합니다. 미리보기, 스펙 확인, 다운로드까지 셀프서비스로 해결.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-num n2">02</div>
+          <div>
+            <div class="feature-title">AI 생성 — 학습 · 신규 UI 생성</div>
+            <div class="feature-desc">기존 자산을 학습해 새로운 컴포넌트·UI를 생성합니다. 디자인가이드 업로드만으로 수십 개의 파생 자산을 즉시 생성.</div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-right">
+        <div class="source-title">소스 구성 · 3종</div>
+        <div class="source-chips">
+          <div class="source-chip">
+            <div class="source-chip-icon">🧩</div>
+            <div class="source-chip-info">
+              <strong>Templates</strong>
+              <span>화면 레이아웃 단위의 재사용 템플릿</span>
+            </div>
+          </div>
+          <div class="source-chip">
+            <div class="source-chip-icon">⬡</div>
+            <div class="source-chip-info">
+              <strong>2D Components</strong>
+              <span>차트, 게이지, 카드 등 기능형 UI 컴포넌트</span>
+            </div>
+          </div>
+          <div class="source-chip">
+            <div class="source-chip-icon">🔷</div>
+            <div class="source-chip-info">
+              <strong>3D Components</strong>
+              <span>디지털 트윈 기반 3D 오브젝트·심볼</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="container">
+    <div class="sec-label">Process · 프로세스</div>
+    <h2 class="sec-title">자산이 <em>증식하는</em> 구조</h2>
+    <p class="sec-desc">입력 → 학습 → 생성 → 축적의 선순환으로 플랫폼이 스스로 성장합니다.</p>
+
+    <div class="process-diagram">
+      <!-- Core Flow -->
+      <div class="process-title-sm" style="margin-top:48px;">① 핵심 플로우 — 기본 자산 활용</div>
+      <div class="flow-main">
+        <div class="flow-step">
+          <div class="flow-step-icon">📤</div>
+          <div class="flow-step-title">자산 업로드</div>
+          <div class="flow-step-sub">기존 컴포넌트·<br>템플릿 등록</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-icon">🏷️</div>
+          <div class="flow-step-title">분류 · 태깅</div>
+          <div class="flow-step-sub">카테고리·키워드<br>자동/수동 태깅</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step accent">
+          <div class="flow-step-icon">🔍</div>
+          <div class="flow-step-title">검색 · 탐색</div>
+          <div class="flow-step-sub">자연어 검색<br>필터 탐색</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-icon">👁️</div>
+          <div class="flow-step-title">미리보기</div>
+          <div class="flow-step-sub">실시간 렌더<br>스펙 확인</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-step-icon">⬇️</div>
+          <div class="flow-step-title">다운로드</div>
+          <div class="flow-step-sub">즉시 적용<br>셀프서비스</div>
+        </div>
+      </div>
+
+      <!-- Extended Flow -->
+      <div class="process-title-sm" style="margin-top:40px;">② 확장 플로우 — AI 기반 자산 증식</div>
+      <div class="flow-extended">
+        <div class="ext-card ec1">
+          <div class="ext-icon">📋</div>
+          <div class="ext-title">디자인가이드 업로드</div>
+          <ul class="ext-items">
+            <li>컬러시스템 업로드</li>
+            <li>타이포·그리드 규칙 학습</li>
+            <li>브랜드 톤 반영한 파생 컴포넌트 자동 생성</li>
+          </ul>
+        </div>
+        <div class="ext-card ec2">
+          <div class="ext-icon">🎨</div>
+          <div class="ext-title">Figma MCP 연결</div>
+          <ul class="ext-items">
+            <li>Figma 파일 직접 연동</li>
+            <li>디자인 → 컴포넌트 자동 추출</li>
+            <li>라이브러리 실시간 동기화</li>
+          </ul>
+        </div>
+        <div class="ext-card ec3">
+          <div class="ext-icon">🧊</div>
+          <div class="ext-title">Blender MCP 연결</div>
+          <ul class="ext-items">
+            <li>3D 모델 직접 연동</li>
+            <li>디지털 트윈 오브젝트 추출</li>
+            <li>3D 컴포넌트 자동 등록</li>
+          </ul>
+        </div>
+        <div class="ext-card ec4">
+          <div class="ext-icon">✨</div>
+          <div class="ext-title">AI 프롬프트 생성</div>
+          <ul class="ext-items">
+            <li>자연어 요청으로 UI 생성</li>
+            <li>기존 자산 참조 + 조합</li>
+            <li>생성 결과 즉시 라이브러리 등록</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Loop indicator -->
+      <div style="text-align:center; margin-top:24px; padding: 16px; background:var(--white); border-radius:12px; border:1px solid var(--gray2);">
+        <span style="font-size:13px; color:var(--gray3); font-weight:600;">생성된 자산은 즉시 허브에 누적 →</span>
+        <span style="font-size:13px; color:var(--blue); font-weight:700; margin-left:8px;">🔄 자산이 자산을 낳는 선순환 구조</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SITEMAP -->
+<section id="sitemap">
+  <div class="container">
+    <div class="sec-label">Site Structure · 사이트 구성도</div>
+    <h2 class="sec-title">5개 영역으로<br><em>완결되는 플랫폼</em></h2>
+
+    <div class="sitemap-wrap">
+      <div class="sitemap-root">🏠 AI Component Hub</div>
+      <div class="connector-top-row"><div class="vert"></div></div>
+      <!-- Horizontal line connecting all columns -->
+      <div style="height:2px; background: linear-gradient(to right, transparent 10%, var(--blue) 10%, var(--blue) 90%, transparent 90%); margin-bottom:0;"></div>
+      <div class="connector-down-row">
+        <div class="cd"></div>
+        <div class="cd"></div>
+        <div class="cd"></div>
+        <div class="cd"></div>
+        <div class="cd"></div>
+      </div>
+      <div class="sitemap-cols">
+        <div class="sitemap-col">
+          <div class="sitemap-col-head h1">🔍 탐색 · 검색</div>
+          <div class="sitemap-items">
+            <div class="sitemap-item">통합 검색</div>
+            <div class="sitemap-item">카테고리 브라우저</div>
+            <div class="sitemap-item">태그 필터</div>
+            <div class="sitemap-item">AI 추천</div>
+          </div>
+        </div>
+        <div class="sitemap-col">
+          <div class="sitemap-col-head h2">🧩 컴포넌트 허브</div>
+          <div class="sitemap-items">
+            <div class="sitemap-item">템플릿</div>
+            <div class="sitemap-item">2D 컴포넌트</div>
+            <div class="sitemap-item">3D 컴포넌트</div>
+            <div class="sitemap-item">상세 · 미리보기</div>
+            <div class="sitemap-item">다운로드</div>
+          </div>
+        </div>
+        <div class="sitemap-col">
+          <div class="sitemap-col-head h3">✨ AI 스튜디오</div>
+          <div class="sitemap-items">
+            <div class="sitemap-item">AI 생성기</div>
+            <div class="sitemap-item">디자인가이드 업로드</div>
+            <div class="sitemap-item">Figma 연동</div>
+            <div class="sitemap-item">Blender 연동</div>
+          </div>
+        </div>
+        <div class="sitemap-col">
+          <div class="sitemap-col-head h4">⚙️ 어드민</div>
+          <div class="sitemap-items">
+            <div class="sitemap-item">컴포넌트 등록·관리</div>
+            <div class="sitemap-item">태그·분류 관리</div>
+            <div class="sitemap-item">사용자 권한</div>
+            <div class="sitemap-item">통계 · 대시보드</div>
+          </div>
+        </div>
+        <div class="sitemap-col">
+          <div class="sitemap-col-head h5">👤 마이페이지</div>
+          <div class="sitemap-items">
+            <div class="sitemap-item">다운로드 내역</div>
+            <div class="sitemap-item">즐겨찾기</div>
+            <div class="sitemap-item">기여 현황</div>
+            <div class="sitemap-item">알림</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="container">
+    <div class="sec-label">Roadmap · 개발 로드맵</div>
+    <h2 class="sec-title">4단계로<br><em>플랫폼을 완성한다</em></h2>
+    <p class="sec-desc">빠른 가시화를 1순위로, 단계별 기능 확장과 AI 고도화를 순차 추진합니다.</p>
+
+    <div class="roadmap-wrap">
+      <div class="phase-row">
+        <div class="phase-label p1">Phase 1<br><span style="font-size:11px; font-weight:400; opacity:0.8;">~3개월</span></div>
+        <div class="phase-content">
+          <div class="phase-period">2026 Q2 — Q3</div>
+          <div class="phase-tasks">
+            <div class="phase-task">📐 기획 · 설계</div>
+            <div class="phase-task">🗂️ 자산 분류 체계 수립</div>
+            <div class="phase-task">🔍 탐색 · 검색 기능</div>
+            <div class="phase-task">👁️ 미리보기 · 상세 페이지</div>
+            <div class="phase-task">⬇️ 다운로드 기능</div>
+          </div>
+        </div>
+      </div>
+      <div class="phase-gap"></div>
+      <div class="phase-row">
+        <div class="phase-label p2">Phase 2<br><span style="font-size:11px; font-weight:400; opacity:0.8;">~2개월</span></div>
+        <div class="phase-content">
+          <div class="phase-period">2026 Q3 — Q4</div>
+          <div class="phase-tasks">
+            <div class="phase-task">📤 자산 업로드 · 등록</div>
+            <div class="phase-task">⚙️ 어드민 기능</div>
+            <div class="phase-task">👤 사용자 계정 · 권한</div>
+            <div class="phase-task">🏷️ 태그 · 분류 관리</div>
+          </div>
+        </div>
+      </div>
+      <div class="phase-gap"></div>
+      <div class="phase-row">
+        <div class="phase-label p3">Phase 3<br><span style="font-size:11px; font-weight:400; opacity:0.8;">~3개월</span></div>
+        <div class="phase-content">
+          <div class="phase-period">2026 Q4 — 2027 Q1</div>
+          <div class="phase-tasks">
+            <div class="phase-task">✨ AI 생성기 (프롬프트 → UI)</div>
+            <div class="phase-task">📋 디자인가이드 업로드</div>
+            <div class="phase-task">🎨 Figma MCP 연동</div>
+            <div class="phase-task">🔄 자동 자산 등록</div>
+          </div>
+        </div>
+      </div>
+      <div class="phase-gap"></div>
+      <div class="phase-row">
+        <div class="phase-label p4">Phase 4<br><span style="font-size:11px; font-weight:400; opacity:0.8;">~2개월</span></div>
+        <div class="phase-content">
+          <div class="phase-period">2027 Q1 — Q2</div>
+          <div class="phase-tasks">
+            <div class="phase-task">🧊 Blender MCP 연동</div>
+            <div class="phase-task">📊 사용 통계 · 분석</div>
+            <div class="phase-task">🤖 AI 추천 고도화</div>
+            <div class="phase-task">🌐 파트너 외부 오픈</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE -->
+<section id="value">
+  <div class="container">
+    <div class="sec-label">Value · 기대 효과</div>
+    <h2 class="sec-title">비즈니스를<br><em>3가지로 바꾼다</em></h2>
+    <div class="value-grid">
+      <div class="value-card vc1">
+        <div class="value-icon">⚡</div>
+        <div class="value-title">개발 속도 혁신</div>
+        <div class="value-desc">검색→미리보기→다운로드 흐름으로 컴포넌트 재사용률을 극대화. 반복 개발 공수를 대폭 절감합니다.</div>
+      </div>
+      <div class="value-card vc2">
+        <div class="value-icon">💎</div>
+        <div class="value-title">기술 브랜드 자산화</div>
+        <div class="value-desc">20년 노하우를 시각화·플랫폼화하여 파트너·고객에게 제공하는 차별화된 기술 브랜드로 전환합니다.</div>
+      </div>
+      <div class="value-card vc3">
+        <div class="value-icon">🌱</div>
+        <div class="value-title">자생적 성장 구조</div>
+        <div class="value-desc">AI가 자산을 학습·생성·누적하는 선순환으로, 플랫폼이 사용할수록 스스로 강해지는 구조를 만듭니다.</div>
+      </div>
+    </div>
+
+    <!-- Bit-Hub 연계 -->
+    <div style="margin-top:48px; padding:40px; background:linear-gradient(135deg,#f0f4ff,#e8efff); border-radius:20px; border:1px solid rgba(67,112,255,0.15); display:flex; align-items:center; gap:40px;">
+      <div style="flex:1;">
+        <div style="font-size:12px; font-weight:700; color:var(--blue); letter-spacing:2px; text-transform:uppercase; margin-bottom:12px;">Bit-Hub Ecosystem</div>
+        <div style="font-size:22px; font-weight:800; color:var(--dark); margin-bottom:12px;">AI Component Hub는<br>Bit-Hub의 핵심 엔진입니다</div>
+        <div style="font-size:14px; color:var(--gray3); line-height:1.8;">솔루션 생태계 Bit-Hub 안에서 작동하며, 모든 솔루션·파트너가 공유하는<br>공통 자산 인프라로 기능합니다. 허브가 강해질수록 생태계 전체가 강해집니다.</div>
+      </div>
+      <div style="flex-shrink:0; text-align:center;">
+        <div style="font-size:48px; margin-bottom:8px;">🌐</div>
+        <div style="font-size:13px; font-weight:700; color:var(--blue);">Bit-Hub</div>
+        <div style="font-size:12px; color:var(--gray3);">Solution Ecosystem</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">WEMB <span>AI Component Hub</span></div>
+    <div style="font-size:13px; margin-top:6px;">전략 기획서 · 대표님 및 임원 전략회의 자료</div>
+  </div>
+  <div class="footer-info">
+    Prepared by. 기획팀<br>
+    2026. 04. 20<br>
+    Confidential
+  </div>
+</footer>
+
+</body>
+</html>

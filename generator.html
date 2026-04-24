@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 화면 생성기 — WEMB UI Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #4370ff; --purple: #7c3aed; --cyan: #06b6d4; --mint: #44cc16; --orange: #ff9900;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #94a3b8;
+  --border: #e2e8f0; --bg: #f8fafc;
+}
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px;
+  background: rgba(255,255,255,0.92); backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--text-primary); }
+.nav-links { display:flex; gap:4px; list-style:none; }
+.nav-links a { font-size:14px; font-weight:500; color:var(--text-secondary); text-decoration:none; padding:6px 14px; border-radius:8px; transition:all 0.2s; }
+.nav-links a:hover, .nav-links a.active { background:rgba(67,112,255,0.08); color:var(--primary); }
+
+/* LAYOUT */
+.gen-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  height: calc(100vh - 60px);
+  margin-top: 60px;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+.left-panel {
+  background: white;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.left-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.left-title {
+  font-size: 17px; font-weight: 800; margin-bottom: 3px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ai-spark {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--purple), var(--primary));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: white;
+}
+.left-sub { font-size:12px; color:var(--text-muted); }
+
+/* 유형 탭 */
+.gen-type-tabs {
+  display: flex;
+  padding: 12px 16px;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+.gen-tab {
+  flex: 1; padding: 8px 0;
+  font-size: 13px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif;
+  border-radius: 10px; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.2s;
+  background: white; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.gen-tab.active {
+  background: linear-gradient(135deg, var(--purple), var(--primary));
+  color: white; border-color: transparent;
+  box-shadow: 0 3px 12px rgba(124,58,237,0.3);
+}
+.gen-tab:not(.active):hover {
+  border-color: var(--primary); color: var(--primary);
+}
+.gen-tab .tab-badge {
+  font-size: 10px; padding: 1px 6px; border-radius: 5px;
+  background: rgba(255,255,255,0.2); color: inherit;
+}
+.gen-tab:not(.active) .tab-badge {
+  background: var(--bg); color: var(--text-muted);
+}
+
+/* 컴포넌트 탭 패널 */
+.comp-tab-panel {
+  display: none; flex: 1; overflow-y: auto;
+  padding: 24px 20px; gap: 16px; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; color: var(--text-muted);
+}
+.comp-tab-panel.show { display: flex; }
+.comp-panel-icon { font-size: 44px; opacity: 0.5; margin-bottom: 8px; }
+.comp-panel-title { font-size: 16px; font-weight: 700; color: var(--text-secondary); }
+.comp-panel-sub { font-size: 13px; line-height: 1.65; max-width: 260px; }
+
+/* PROMPT INPUT */
+.prompt-area { padding: 14px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.prompt-wrap {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 14px; padding: 12px 14px; transition: all 0.25s;
+}
+.prompt-wrap:focus-within {
+  border-color: var(--purple); background: white;
+  box-shadow: 0 0 0 4px rgba(124,58,237,0.07);
+}
+.prompt-wrap textarea {
+  width: 100%; min-height: 72px; max-height: 140px;
+  border: none; outline: none; resize: none;
+  font-size: 13.5px; font-family: 'Noto Sans KR', sans-serif;
+  color: var(--text-primary); background: transparent; line-height: 1.65;
+}
+.prompt-wrap textarea::placeholder { color: var(--text-muted); }
+.prompt-footer {
+  display: flex; align-items: center; justify-content: space-between; margin-top: 8px;
+}
+.char-count { font-size:11px; color:var(--text-muted); }
+.btn-gen {
+  height: 36px; padding: 0 18px;
+  font-size: 13px; font-weight: 700; font-family: 'Noto Sans KR', sans-serif;
+  color: white; background: linear-gradient(135deg, var(--purple), var(--primary));
+  border: none; border-radius: 9px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 5px;
+}
+.btn-gen:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(124,58,237,0.4); }
+.btn-gen:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
+
+/* SAMPLE PROMPTS */
+.samples-area {
+  padding: 12px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.samples-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.8px; text-transform:uppercase; margin-bottom:8px; }
+.sample-chips { display:flex; flex-direction:column; gap:5px; }
+.sample-chip {
+  padding: 8px 12px; border-radius: 9px;
+  font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+  background: var(--bg); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; text-align: left;
+  display: flex; align-items: center; gap: 7px;
+}
+.sample-chip:hover { border-color:var(--purple); color:var(--purple); background:rgba(124,58,237,0.04); }
+.chip-sol {
+  font-size:10px; font-weight:700; padding:2px 7px; border-radius:5px; flex-shrink: 0;
+}
+
+/* SETTINGS */
+.settings-area { padding: 12px 20px; overflow-y: auto; flex: 1; }
+.setting-group { margin-bottom: 14px; }
+.setting-label { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.5px; text-transform:uppercase; margin-bottom:7px; }
+.setting-options { display:flex; gap:5px; flex-wrap:wrap; }
+.setting-opt {
+  padding: 5px 11px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; font-family: 'Noto Sans KR', sans-serif;
+  color: var(--text-secondary); background: white; border: 1.5px solid var(--border);
+  cursor: pointer; transition: all 0.15s;
+}
+.setting-opt.active { border-color:var(--primary); color:var(--primary); background:rgba(67,112,255,0.07); }
+
+/* ── RIGHT PANEL ── */
+.right-panel {
+  display: flex; flex-direction: column;
+  background: var(--bg); overflow: hidden;
+}
+.result-header {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 12px 22px;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.result-title { font-size: 14px; font-weight: 700; display:flex; align-items:center; gap:7px; }
+.result-status {
+  font-size: 12px; color: var(--text-muted);
+  display: flex; align-items: center; gap: 5px;
+}
+.status-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.dot-ready { background: var(--mint); }
+.dot-working { background: var(--orange); animation: pulse2 1s infinite; }
+.dot-idle { background: var(--text-muted); }
+@keyframes pulse2 { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.result-actions { display:flex; gap:7px; margin-left:auto; flex-shrink:0; }
+.btn-sm {
+  font-size:12px; font-weight:600; font-family:'Noto Sans KR',sans-serif;
+  padding:6px 13px; border-radius:8px; cursor:pointer; transition:all 0.15s; border:1.5px solid var(--border);
+  background:white; color:var(--text-secondary); white-space:nowrap;
+}
+.btn-sm:hover { border-color:var(--primary); color:var(--primary); }
+.btn-sm.accent { border-color:var(--cyan); color:var(--cyan); background:rgba(6,182,212,0.05); }
+.btn-sm.accent:hover { background:rgba(6,182,212,0.12); }
+.btn-sm.primary { background:linear-gradient(135deg,var(--primary),var(--purple)); color:white; border-color:transparent; }
+.btn-sm.primary:hover { opacity:0.88; transform:translateY(-1px); }
+
+/* RESULT BODY */
+.result-body { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:16px; }
+
+/* IDLE */
+.idle-state {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:14px;
+  color:var(--text-muted); text-align:center; padding:40px;
+}
+.idle-icon { font-size:52px; opacity:0.45; }
+.idle-title { font-size:17px; font-weight:700; color:var(--text-secondary); }
+.idle-sub { font-size:13.5px; line-height:1.65; max-width:320px; }
+
+/* ── AI 생성 진행 (심플 스타일) ── */
+.loading-state {
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 32px; gap: 28px; min-height: 300px;
+}
+.ai-spinner-wrap {
+  position: relative;
+  width: 72px; height: 72px;
+}
+.ai-spinner-ring {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--purple);
+  animation: aiSpin 1.2s linear infinite;
+}
+@keyframes aiSpin { to { transform: rotate(360deg); } }
+.ai-spark-center {
+  position: absolute; inset: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--primary));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: white;
+  animation: sparkPulse 1.8s ease-in-out infinite;
+}
+@keyframes sparkPulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(124,58,237,0); }
+}
+.ai-process-text {
+  font-size: 15px; font-weight: 600; color: var(--text-secondary);
+  text-align: center; min-height: 22px; transition: opacity 0.3s;
+}
+.ai-progress-track {
+  width: 100%; max-width: 300px; height: 3px;
+  background: var(--border); border-radius: 2px; overflow: hidden;
+}
+.ai-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--primary), var(--cyan));
+  border-radius: 2px; width: 0%;
+  transition: width 0.7s ease;
+}
+.ai-step-row {
+  display: flex; gap: 20px; align-items: flex-start;
+}
+.ai-step-item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  opacity: 0.3; transition: all 0.35s; min-width: 52px;
+}
+.ai-step-item.active { opacity: 1; transform: translateY(-2px); }
+.ai-step-item.done { opacity: 0.75; }
+.ai-step-item .si-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; background: var(--bg); border: 1.5px solid var(--border);
+  transition: all 0.35s;
+}
+.ai-step-item.active .si-icon {
+  background: rgba(124,58,237,0.1); border-color: var(--purple);
+}
+.ai-step-item.done .si-icon {
+  background: rgba(68,204,22,0.1); border-color: var(--mint);
+  font-size: 14px;
+}
+.ai-step-item .si-label {
+  font-size: 10px; font-weight: 600; color: var(--text-muted);
+  text-align: center; line-height: 1.3;
+}
+.ai-step-item.active .si-label { color: var(--purple); }
+.ai-step-item.done .si-label { color: var(--mint); }
+
+/* ── RESULT ── */
+.result-state { display: none; flex-direction: column; gap: 16px; }
+
+/* 분석 태그 */
+.analysis-card {
+  background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 18px;
+}
+.analysis-card h3 { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:12px; }
+.analysis-row { display:flex; flex-wrap:wrap; gap:7px; }
+.analysis-tag {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:12px; font-weight:700; padding:4px 11px; border-radius:9px;
+}
+.a-sol { background:rgba(67,112,255,0.1); color:var(--primary); }
+.a-cat { background:rgba(6,182,212,0.1); color:var(--cyan); }
+.a-dim { background:rgba(124,58,237,0.1); color:var(--purple); }
+.a-kw { background:rgba(71,85,105,0.07); color:var(--text-secondary); }
+
+/* 레이아웃 카드 */
+.layout-card {
+  background: white; border: 1.5px solid var(--border); border-radius: 16px; overflow: hidden;
+}
+.layout-card-header {
+  padding: 13px 18px; border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.layout-card-header .lc-title {
+  font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px;
+}
+.res-label {
+  font-size:11px; font-weight:600; color:var(--text-muted);
+  padding:2px 8px; background:var(--bg); border-radius:6px; border:1px solid var(--border);
+}
+
+/* 16:9 프리뷰 */
+.layout-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0f172a;
+  overflow: hidden;
+}
+.preview-img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.preview-img.cover {
+  object-fit: cover;
+}
+
+/* 컴포넌트 매핑 */
+.mapping-card {
+  background: white; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 18px;
+}
+.mapping-card h3 { font-size:11px; font-weight:700; color:var(--text-muted); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:12px; }
+.mapping-list { display:flex; flex-direction:column; gap:8px; }
+.mapping-item {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; border-radius:11px;
+  background:var(--bg); border:1px solid var(--border);
+  cursor:pointer; transition:all 0.2s; text-decoration:none; color:inherit;
+}
+.mapping-item:hover { border-color:var(--primary); background:rgba(67,112,255,0.03); transform:translateX(3px); }
+.map-icon { width:38px; height:38px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0; }
+.map-info { flex:1; min-width:0; }
+.map-name { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.map-meta { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.map-tags { display:flex; gap:4px; flex-shrink:0; }
+.map-tag { font-size:10px; font-weight:600; padding:2px 7px; border-radius:5px; background:rgba(67,112,255,0.08); color:var(--primary); }
+.map-badge { font-size:11px; font-weight:700; color:var(--primary); flex-shrink:0; }
+
+/* LIVE IFRAME */
+.live-preview-wrap { position:relative; width:100%; }
+.iframe-bar {
+  display:flex; align-items:center; gap:8px; padding:8px 14px;
+  background:#1a2744; flex-shrink:0;
+}
+.iframe-bar .dot { width:10px; height:10px; border-radius:50%; }
+.iframe-url {
+  flex:1; font-size:11px; color:#64748b; font-family:monospace;
+  background:rgba(255,255,255,0.05); padding:3px 10px; border-radius:5px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.iframe-open-btn {
+  font-size:11px; font-weight:700; color:#4370ff;
+  background:rgba(67,112,255,0.15); border:1px solid rgba(67,112,255,0.3);
+  padding:3px 10px; border-radius:5px; cursor:pointer; text-decoration:none;
+  transition:all 0.15s; white-space:nowrap; font-family:'Noto Sans KR',sans-serif;
+}
+.iframe-open-btn:hover { background:rgba(67,112,255,0.25); }
+.live-iframe { width:100%; height:100%; border:none; display:block; min-height:300px; }
+.iframe-fallback {
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  gap:14px; padding:44px 24px; text-align:center; color:#94a3b8; min-height:260px;
+}
+.fi-icon { font-size:40px; opacity:0.5; }
+.fi-title { font-size:15px; font-weight:700; color:#cbd5e1; }
+.fi-sub { font-size:13px; line-height:1.7; max-width:300px; }
+.fi-btn {
+  display:inline-flex; align-items:center; gap:7px;
+  font-size:13px; font-weight:700; font-family:'Noto Sans KR',sans-serif;
+  color:white; background:linear-gradient(135deg,#4370ff,#7c3aed);
+  border:none; border-radius:11px; padding:10px 22px; cursor:pointer;
+  transition:all 0.2s; text-decoration:none;
+}
+.fi-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(67,112,255,0.4); }
+.live-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:700; color:#44cc16;
+  background:rgba(68,204,22,0.1); border:1px solid rgba(68,204,22,0.2);
+  padding:2px 9px; border-radius:6px;
+}
+.live-badge-dot { width:6px; height:6px; border-radius:50%; background:#44cc16; animation:pulse2 1.2s infinite; }
+
+/* ── LANG ── */
+[data-lang="ko"] .t-en { display: none; }
+[data-lang="en"] .t-ko { display: none; }
+.t-ko, .t-en { display: inline; }
+.nav-logo img { height: 21px; display: block; }
+.nav-divider { width: 1px; height: 18px; background: var(--border); }
+.nav-tagline { font-size: 13px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.lang-toggle { display: flex; align-items: center; gap: 2px; background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 3px; }
+.lang-btn { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+.lang-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.10); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <img src="wemb%20identity/wemb_ci.svg" alt="WEMB">
+    <div class="nav-divider"></div>
+    <span class="nav-tagline"><span class="t-ko">AI 기반 디지털 트윈 UI 라이브러리</span><span class="t-en">AI-Powered Digital Twin UI Library</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html"><span class="t-ko">홈</span><span class="t-en">Home</span></a></li>
+    <li><a href="browse.html?type=template"><span class="t-ko">템플릿 탐색</span><span class="t-en">Templates</span></a></li>
+    <li><a href="browse.html"><span class="t-ko">컴포넌트 탐색</span><span class="t-en">Components</span></a></li>
+    <li><a href="generator.html" class="active"><span class="t-ko">AI 생성기</span><span class="t-en">AI Generator</span></a></li>
+  </ul>
+  <div class="lang-toggle">
+    <button class="lang-btn" id="btnKo" onclick="setLang('ko')">KO</button>
+    <button class="lang-btn" id="btnEn" onclick="setLang('en')">EN</button>
+  </div>
+</nav>
+
+<div class="gen-layout">
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <div class="left-header">
+      <div class="left-title">
+        <div class="ai-spark">✦</div>
+        <span class="t-ko">AI 화면 생성기</span><span class="t-en">AI Screen Generator</span>
+      </div>
+      <div class="left-sub">
+        <span class="t-ko">자연어로 설명하면 UI를 즉시 설계합니다</span>
+        <span class="t-en">Describe in natural language and get UI instantly</span>
+      </div>
+    </div>
+
+    <!-- 생성 유형 탭 -->
+    <div class="gen-type-tabs">
+      <button class="gen-tab active" id="tab-template" onclick="setGenType('template')">
+        🖼️ <span class="t-ko">템플릿 생성</span><span class="t-en">Template</span>
+        <span class="tab-badge"><span class="t-ko">기본</span><span class="t-en">Default</span></span>
+      </button>
+      <button class="gen-tab" id="tab-component" onclick="setGenType('component')">
+        📦 <span class="t-ko">컴포넌트 생성</span><span class="t-en">Component</span>
+      </button>
+    </div>
+
+    <!-- 템플릿 탭 패널 -->
+    <div id="panel-template" style="display:contents;">
+      <div class="prompt-area">
+        <div class="prompt-wrap">
+          <textarea id="promptInput" placeholder="예: 데이터센터 에너지 사용량과 서버 상태를 한눈에 볼 수 있는 관제 대시보드를 만들어줘" maxlength="300" oninput="updateChar()"></textarea>
+          <!-- placeholder updated by setLang() -->
+          <div class="prompt-footer">
+            <span class="char-count"><span id="charCount">0</span> / 300</span>
+            <button class="btn-gen" id="genBtn" onclick="startGenerate()">
+              <span>✦</span> <span class="t-ko">생성하기</span><span class="t-en">Generate</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="samples-area">
+        <div class="samples-label"><span class="t-ko">추천 시나리오</span><span class="t-en">Sample Scenarios</span></div>
+        <div class="sample-chips">
+          <button class="sample-chip" onclick="setPrompt(this.dataset.text)" data-text="데이터센터 서버룸 에너지 모니터링 대시보드. 실시간 전력 사용량, 냉각 효율, 서버 랙 상태를 한눈에 보고 싶어">
+            <span class="chip-sol" style="background:rgba(67,112,255,0.1);color:#4370ff;">IBSILON</span>
+            <span class="t-ko">서버룸 에너지 모니터링</span><span class="t-en">Server Room Energy Monitoring</span>
+          </button>
+          <button class="sample-chip" onclick="selectAndGenerate('재난 대응 현황 화면. 구역별 알림 현황, SOP 대응 상태, 실시간 CCTV 연동 패널이 필요해', 'sabit')">
+            <span class="chip-sol" style="background:rgba(244,63,94,0.1);color:#f43f5e;">SABIT</span>
+            <span class="t-ko">재난 대응 현황 화면</span><span class="t-en">Disaster Response Dashboard</span>
+          </button>
+          <button class="sample-chip" onclick="setPrompt(this.dataset.text)" data-text="물류 센터 창고 현황 대시보드. 입출고 현황, 재고 상태, 차량 배차 정보를 보여줘">
+            <span class="chip-sol" style="background:rgba(255,153,0,0.1);color:#ff9900;">LOBIT</span>
+            <span class="t-ko">물류 창고 현황</span><span class="t-en">Logistics Warehouse Status</span>
+          </button>
+          <button class="sample-chip" onclick="setPrompt(this.dataset.text)" data-text="3D 데이터센터 뷰어. 건물 내부의 서버랙과 전력 설비를 3D로 시각화하고 상태 정보를 오버레이">
+            <span class="chip-sol" style="background:rgba(124,58,237,0.1);color:#7c3aed;">3D</span>
+            <span class="t-ko">3D 데이터센터 뷰어</span><span class="t-en">3D Datacenter Viewer</span>
+          </button>
+          <button class="sample-chip" onclick="setPrompt(this.dataset.text)" data-text="환경 모니터링 화면. RE100 달성 현황, 수질 센서 데이터, 대기질 분석 차트를 포함한 대시보드">
+            <span class="chip-sol" style="background:rgba(6,182,212,0.1);color:#06b6d4;">REBIT</span>
+            <span class="t-ko">환경 모니터링</span><span class="t-en">Environmental Monitoring</span>
+          </button>
+          <button class="sample-chip" onclick="setPrompt(this.dataset.text)" data-text="CCTV 관제를 위한 디지털 트윈 모니터링 화면을 제안해줘">
+            <span class="chip-sol" style="background:rgba(15,23,42,0.08);color:#0f172a;">SECUBIT</span>
+            <span class="t-ko">CCTV 디지털 트윈</span><span class="t-en">CCTV Digital Twin</span>
+            <span style="font-size:10px;font-weight:700;color:#44cc16;margin-left:2px;">LIVE</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-area">
+        <div class="setting-group">
+          <div class="setting-label"><span class="t-ko">레이아웃</span><span class="t-en">Layout</span></div>
+          <div class="setting-options">
+            <button class="setting-opt active" onclick="toggleOpt(this)"><span class="t-ko">대시보드</span><span class="t-en">Dashboard</span></button>
+            <button class="setting-opt" onclick="toggleOpt(this)"><span class="t-ko">단일 패널</span><span class="t-en">Single Panel</span></button>
+            <button class="setting-opt" onclick="toggleOpt(this)"><span class="t-ko">분할 화면</span><span class="t-en">Split View</span></button>
+            <button class="setting-opt" onclick="toggleOpt(this)"><span class="t-ko">3D + 정보</span><span class="t-en">3D + Info</span></button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span class="t-ko">해상도</span><span class="t-en">Resolution</span></div>
+          <div class="setting-options">
+            <button class="setting-opt active" onclick="toggleOpt(this)">FHD (1920)</button>
+            <button class="setting-opt" onclick="toggleOpt(this)">UHD (3840)</button>
+            <button class="setting-opt" onclick="toggleOpt(this)">4K Wide</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label"><span class="t-ko">컬러 모드</span><span class="t-en">Color Mode</span></div>
+          <div class="setting-options">
+            <button class="setting-opt active" onclick="toggleOpt(this)"><span class="t-ko">다크</span><span class="t-en">Dark</span></button>
+            <button class="setting-opt" onclick="toggleOpt(this)"><span class="t-ko">라이트</span><span class="t-en">Light</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 컴포넌트 탭 패널 -->
+    <div class="comp-tab-panel" id="panel-component">
+      <div class="comp-panel-icon">📦</div>
+      <div class="comp-panel-title"><span class="t-ko">컴포넌트 생성기</span><span class="t-en">Component Generator</span></div>
+      <div class="comp-panel-sub">
+        <span class="t-ko">개별 UI 컴포넌트 AI 생성 기능은<br>곧 업데이트될 예정입니다.<br><br>현재 라이브러리에서 원하는<br>컴포넌트를 탐색해보세요.</span>
+        <span class="t-en">AI generation for individual UI components<br>is coming soon.<br><br>Browse the existing library<br>to find your components.</span>
+      </div>
+      <a href="browse.html" style="margin-top:8px; font-size:13px; font-weight:700; color:var(--primary); text-decoration:none; padding:9px 20px; border:1.5px solid var(--primary); border-radius:10px; transition:all 0.2s;" onmouseover="this.style.background='rgba(67,112,255,0.07)'" onmouseout="this.style.background='transparent'">
+        <span class="t-ko">컴포넌트 탐색 →</span><span class="t-en">Browse Components →</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+    <div class="result-header">
+      <div class="result-title">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none"><rect width="18" height="18" rx="5" fill="url(#rg)"/><path d="M5 9.5L7.5 12L13 6" stroke="white" stroke-width="1.8" stroke-linecap="round"/><defs><linearGradient id="rg" x1="0" y1="0" x2="18" y2="18"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#4370ff"/></linearGradient></defs></svg>
+        <span class="t-ko">생성 결과</span><span class="t-en">Result</span>
+      </div>
+      <div class="result-status" id="resultStatus">
+        <span class="status-dot dot-idle"></span>
+        <span><span class="t-ko">대기 중</span><span class="t-en">Idle</span></span>
+      </div>
+      <div class="result-actions" id="resultActions" style="display:none;">
+        <button class="btn-sm" onclick="resetResult()">↺ <span class="t-ko">재생성</span><span class="t-en">Regenerate</span></button>
+        <button class="btn-sm" onclick="alert(document.documentElement.getAttribute('data-lang')==='ko'?'저장 기능은 데모에서 제공됩니다.':'Save is available in the full version.')"><span class="t-ko">저장</span><span class="t-en">Save</span></button>
+        <button class="btn-sm accent" onclick="alert(document.documentElement.getAttribute('data-lang')==='ko'?'RENOBIT 내보내기 기능은 데모에서 제공됩니다.':'Export to RENOBIT is available in the full version.')"><span class="t-ko">RENOBIT으로 내보내기</span><span class="t-en">Export to RENOBIT</span></button>
+        <button class="btn-sm primary" onclick="renderLiveIframe(LIVE_PREVIEW_URL)">Live Preview</button>
+      </div>
+    </div>
+
+    <div class="result-body" id="resultBody">
+
+      <!-- IDLE -->
+      <div class="idle-state" id="idleState">
+        <div class="idle-icon">✦</div>
+        <div class="idle-title"><span class="t-ko">무엇을 만들까요?</span><span class="t-en">What would you like to build?</span></div>
+        <div class="idle-sub">
+          <span class="t-ko">왼쪽에 원하는 화면을 자연어로 설명하거나<br>추천 시나리오를 클릭해서 시작해보세요.</span>
+          <span class="t-en">Describe your screen in natural language on the left,<br>or click a sample scenario to get started.</span>
+        </div>
+      </div>
+
+      <!-- LOADING (심플 진행 UI) -->
+      <div class="loading-state" id="loadingState">
+        <div class="ai-spinner-wrap">
+          <div class="ai-spinner-ring"></div>
+          <div class="ai-spark-center">✦</div>
+        </div>
+        <div class="ai-process-text" id="aiProcessText"><span class="t-ko">AI가 준비 중입니다...</span><span class="t-en">AI is getting ready...</span></div>
+        <div class="ai-progress-track">
+          <div class="ai-progress-bar" id="aiProgressBar"></div>
+        </div>
+        <div class="ai-step-row">
+          <div class="ai-step-item" id="si1">
+            <div class="si-icon">🔍</div>
+            <div class="si-label"><span class="t-ko">프롬프트<br>분석</span><span class="t-en">Prompt<br>Analysis</span></div>
+          </div>
+          <div class="ai-step-item" id="si2">
+            <div class="si-icon">🗂️</div>
+            <div class="si-label"><span class="t-ko">라이브러리<br>매칭</span><span class="t-en">Library<br>Matching</span></div>
+          </div>
+          <div class="ai-step-item" id="si3">
+            <div class="si-icon">🎨</div>
+            <div class="si-label"><span class="t-ko">레이아웃<br>설계</span><span class="t-en">Layout<br>Design</span></div>
+          </div>
+          <div class="ai-step-item" id="si4">
+            <div class="si-icon">✦</div>
+            <div class="si-label"><span class="t-ko">컴포넌트<br>배치</span><span class="t-en">Component<br>Placement</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="result-state" id="resultState">
+
+        <!-- 분석 결과 -->
+        <div class="analysis-card">
+          <h3>✦ <span class="t-ko">프롬프트 분석 결과</span><span class="t-en">Prompt Analysis</span></h3>
+          <div class="analysis-row" id="analysisRow"></div>
+        </div>
+
+        <!-- 레이아웃 미리보기 (16:9) -->
+        <div class="layout-card">
+          <div class="layout-card-header">
+            <div class="lc-title">
+              <span style="font-size:15px;">🖥️</span>
+              <span class="t-ko">레이아웃 미리보기</span><span class="t-en">Layout Preview</span>
+              <span class="res-label" id="resolutionLabel">FHD 1920 × 1080</span>
+            </div>
+            <div id="previewStatus" style="font-size:12px;color:var(--mint);font-weight:700;display:flex;align-items:center;gap:5px;">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;"></span>
+              <span class="t-ko">AI 생성 완료</span><span class="t-en">AI Generated</span>
+            </div>
+          </div>
+          <!-- 16:9 비율 프리뷰 영역 -->
+          <div class="layout-preview" id="layoutPreview">
+            <!-- 생성 후 채워짐 -->
+          </div>
+        </div>
+
+        <!-- 배치된 컴포넌트 -->
+        <div class="mapping-card">
+          <h3>📦 <span class="t-ko">배치된 컴포넌트 (<span id="compCount">0</span>개)</span><span class="t-en">Components Used (<span id="compCountEn">0</span>)</span></h3>
+          <div class="mapping-list" id="mappingList"></div>
+        </div>
+      </div><!-- /result-state -->
+    </div><!-- /result-body -->
+  </div><!-- /right-panel -->
+</div><!-- /gen-layout -->
+
+<script>
+// ── LANG ──
+function setLang(lang) {
+  document.documentElement.setAttribute('data-lang', lang);
+  document.documentElement.setAttribute('lang', lang === 'ko' ? 'ko' : 'en');
+  localStorage.setItem('wemb-lang', lang);
+  document.querySelectorAll('.lang-btn').forEach(function(b){ b.classList.remove('active'); });
+  var btn = document.getElementById('btn' + lang.charAt(0).toUpperCase() + lang.slice(1));
+  if(btn) btn.classList.add('active');
+  // textarea placeholder
+  var ta = document.getElementById('promptInput');
+  if(ta) {
+    ta.placeholder = lang === 'ko'
+      ? '예: 데이터센터 에너지 사용량과 서버 상태를 한눈에 볼 수 있는 관제 대시보드를 만들어줘'
+      : 'e.g. Create a monitoring dashboard showing datacenter energy usage and server status at a glance';
+  }
+}
+(function(){
+  var saved = localStorage.getItem('wemb-lang') || 'ko';
+  setLang(saved);
+})();
+
+var currentPrompt = '';
+
+// ── URL 파라미터 처리 ──
+var params = new URLSearchParams(window.location.search);
+var urlQ = params.get('q');
+if(urlQ) {
+  var decoded = decodeURIComponent(urlQ);
+  var promptMap = {
+    'datacenter':'데이터센터 서버룸 에너지 모니터링 대시보드. 실시간 전력 사용량, 냉각 효율, 서버 랙 상태를 한눈에 보고 싶어',
+    'energy':'에너지 모니터링 대시보드. 전력 사용 추이, FEMS 연동, 태양광 발전 현황을 포함해줘',
+    '3d-server':'3D 데이터센터 뷰어. 건물 내부의 서버랙과 전력 설비를 3D로 시각화하고 상태 정보를 오버레이',
+    'safety':'재난 대응 현황 화면. 구역별 알림 현황, SOP 대응 상태, 실시간 CCTV 연동 패널이 필요해',
+    'security':'물리보안 통합 모니터링. CCTV 다채널 뷰, 출입 통제 상태, 외곽 경계 알림 화면',
+    'logistics':'물류 센터 창고 현황 대시보드. 입출고 현황, 재고 상태, 차량 배차 정보를 보여줘',
+  };
+  var inputText = promptMap[decoded] || decoded;
+  setTimeout(function() {
+    document.getElementById('promptInput').value = inputText;
+    updateChar();
+    setTimeout(startGenerate, 600);
+  }, 400);
+}
+
+// ── 유형 탭 ──
+function setGenType(type) {
+  document.querySelectorAll('.gen-tab').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-' + type).classList.add('active');
+  if(type === 'template') {
+    document.getElementById('panel-template').style.display = 'contents';
+    document.getElementById('panel-component').classList.remove('show');
+  } else {
+    document.getElementById('panel-template').style.display = 'none';
+    document.getElementById('panel-component').classList.add('show');
+  }
+}
+
+// ── 기본 함수 ──
+function updateChar() {
+  document.getElementById('charCount').textContent = document.getElementById('promptInput').value.length;
+}
+function setPrompt(text) {
+  document.getElementById('promptInput').value = text;
+  updateChar();
+  document.getElementById('promptInput').focus();
+}
+function toggleOpt(btn) {
+  btn.closest('.setting-options').querySelectorAll('.setting-opt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+var forcedScenario = null;
+function selectAndGenerate(text, scenarioKey) {
+  forcedScenario = scenarioKey || null;
+  setPrompt(text);
+  setTimeout(startGenerate, 80);
+}
+
+// ── 시나리오 데이터 ──
+var scenarios = {
+  default: {
+    solution:'IBSILON', domain:'데이터센터', mode:'다크',
+    keywords:['에너지','서버','모니터링','실시간'],
+    liveUrl:'generate/FinCo_IT_Infra_Dashboard.html',
+    components:[
+      {id:1,emoji:'🖥️',bg:'linear-gradient(135deg,#1e293b,#334155)',name:'데이터센터 메인 대시보드',sol:'IBSILON',dim:'2D',type:'template',desc:'메인 레이아웃 템플릿',tags:['DCIM']},
+      {id:7,emoji:'🔲',bg:'linear-gradient(135deg,#1e293b,#2d3a4a)',name:'GNB 다크 테마',sol:'공통',dim:'2D',type:'component',desc:'상단 네비게이션 바',tags:['GNB']},
+      {id:9,emoji:'📈',bg:'linear-gradient(135deg,#eff6ff,#dbeafe)',name:'실시간 라인 차트',sol:'공통',dim:'2D',type:'component',desc:'에너지 사용량 추이',tags:['차트']},
+      {id:10,emoji:'📊',bg:'linear-gradient(135deg,#e0f2fe,#bae6fd)',name:'KPI 상태 패널',sol:'공통',dim:'2D',type:'component',desc:'핵심 지표 카드 (×4)',tags:['KPI']},
+      {id:12,emoji:'🔌',bg:'linear-gradient(135deg,#ffe4e6,#fecaca)',name:'전력 흐름 다이어그램',sol:'IBSILON',dim:'2D',type:'component',desc:'SLD 전력 흐름',tags:['전력']},
+      {id:11,emoji:'📋',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'이벤트 브라우저',sol:'공통',dim:'2D',type:'component',desc:'알림 및 이벤트 로그',tags:['그리드']},
+    ]
+  },
+  sabit: {
+    solution:'SABIT', domain:'재난안전', mode:'다크',
+    keywords:['재난','알림','SOP','CCTV'],
+    liveUrl:'generate/sabit_disaster_dashboard.html',
+    components:[
+      {id:4,emoji:'🚨',bg:'linear-gradient(135deg,#ffe8e8,#ffc5c5)',name:'재난 안전 현황 화면',sol:'SABIT',dim:'2D',type:'template',desc:'재난 대응 메인 템플릿',tags:['SOP']},
+      {id:7,emoji:'🔲',bg:'linear-gradient(135deg,#1e293b,#334155)',name:'GNB 다크 테마',sol:'공통',dim:'2D',type:'component',desc:'상단 네비게이션 바',tags:['GNB']},
+      {id:10,emoji:'📊',bg:'linear-gradient(135deg,#ffe8e8,#fecaca)',name:'KPI 상태 패널 (알림)',sol:'공통',dim:'2D',type:'component',desc:'긴급 현황 카드',tags:['KPI']},
+      {id:16,emoji:'📹',bg:'linear-gradient(135deg,#f1f5f9,#cbd5e1)',name:'물리보안 CCTV 패널',sol:'SECUBIT',dim:'2D',type:'component',desc:'CCTV 다채널 뷰',tags:['CCTV']},
+      {id:23,emoji:'🔥',bg:'linear-gradient(135deg,#fff1f2,#fecdd3)',name:'소방 설비 심볼',sol:'SABIT',dim:'3D',type:'component',desc:'소방 설비 3D 심볼',tags:['소방']},
+      {id:11,emoji:'📋',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'이벤트 브라우저',sol:'공통',dim:'2D',type:'component',desc:'대응 이벤트 로그',tags:['그리드']},
+    ]
+  },
+  lobit: {
+    solution:'LOBIT', domain:'물류', mode:'라이트',
+    keywords:['물류','창고','입출고','배차'],
+    liveUrl:'generate/lobit_warehouse_dashboard.html',
+    components:[
+      {id:5,emoji:'📦',bg:'linear-gradient(135deg,#fff3e0,#ffd9a0)',name:'물류 현황 대시보드',sol:'LOBIT',dim:'2D',type:'template',desc:'물류 메인 템플릿',tags:['DMS']},
+      {id:8,emoji:'🔳',bg:'linear-gradient(135deg,#f1f5f9,#e2e8f0)',name:'GNB 라이트 테마',sol:'공통',dim:'2D',type:'component',desc:'상단 네비게이션 바',tags:['GNB']},
+      {id:9,emoji:'📈',bg:'linear-gradient(135deg,#eff6ff,#dbeafe)',name:'실시간 라인 차트',sol:'공통',dim:'2D',type:'component',desc:'입출고 추이 차트',tags:['차트']},
+      {id:11,emoji:'📋',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'이벤트 브라우저',sol:'공통',dim:'2D',type:'component',desc:'입출고 이력',tags:['그리드']},
+      {id:28,emoji:'🏗️',bg:'linear-gradient(135deg,#fff7ed,#fed7aa)',name:'표준 산업부지 템플릿',sol:'LOBIT',dim:'3D',type:'template',desc:'창고 3D 부지 뷰',tags:['3D']},
+      {id:18,emoji:'📡',bg:'linear-gradient(135deg,#ecfdf5,#a7f3d0)',name:'Top-N 티커 위젯',sol:'공통',dim:'2D',type:'component',desc:'배차 현황 티커',tags:['티커']},
+    ]
+  },
+  cctv: {
+    solution:'SECUBIT', domain:'CCTV 디지털 트윈 관제', mode:'다크',
+    keywords:['CCTV','관제','디지털트윈','실시간모니터링'],
+    liveUrl:'http://115.21.12.217:6477/renobit/visualViewer.do',
+    components:[
+      {id:16,emoji:'📹',bg:'linear-gradient(135deg,#1e293b,#334155)',name:'물리보안 CCTV 패널',sol:'SECUBIT',dim:'2D',type:'template',desc:'CCTV 다채널 관제 메인',tags:['CCTV']},
+      {id:7,emoji:'🔲',bg:'linear-gradient(135deg,#1e293b,#2d3a4a)',name:'GNB 다크 테마',sol:'공통',dim:'2D',type:'component',desc:'상단 네비게이션 바',tags:['GNB']},
+      {id:22,emoji:'🎥',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'CCTV 카메라 3D 심볼',sol:'SECUBIT',dim:'3D',type:'component',desc:'카메라 배치 3D 뷰',tags:['3D']},
+      {id:26,emoji:'🚪',bg:'linear-gradient(135deg,#f1f5f9,#cbd5e1)',name:'출입 게이트 심볼',sol:'SECUBIT',dim:'3D',type:'component',desc:'출입 통제 게이트',tags:['출입']},
+      {id:10,emoji:'📊',bg:'linear-gradient(135deg,#1e2a40,#1e3a5f)',name:'KPI 보안 상태 패널',sol:'공통',dim:'2D',type:'component',desc:'보안 현황 카드',tags:['KPI']},
+      {id:11,emoji:'📋',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'이벤트 브라우저',sol:'공통',dim:'2D',type:'component',desc:'보안 이벤트 로그',tags:['그리드']},
+    ]
+  },
+  rebit: {
+    solution:'REBIT', domain:'환경·에너지', mode:'다크',
+    keywords:['RE100','수질','대기질','환경'],
+    liveUrl:'generate/rebit_env_dashboard.html',
+    components:[
+      {id:6,emoji:'🌿',bg:'linear-gradient(135deg,#e0f2fe,#bae6fd)',name:'환경 모니터링 대시보드',sol:'REBIT',dim:'2D',type:'template',desc:'환경 메인 템플릿',tags:['환경']},
+      {id:7,emoji:'🔲',bg:'linear-gradient(135deg,#1e293b,#334155)',name:'GNB 다크 테마',sol:'공통',dim:'2D',type:'component',desc:'상단 네비게이션 바',tags:['GNB']},
+      {id:9,emoji:'📈',bg:'linear-gradient(135deg,#ecfdf5,#a7f3d0)',name:'실시간 라인 차트',sol:'공통',dim:'2D',type:'component',desc:'에너지 추이 차트',tags:['차트']},
+      {id:10,emoji:'📊',bg:'linear-gradient(135deg,#e0f2fe,#bae6fd)',name:'KPI 상태 패널',sol:'공통',dim:'2D',type:'component',desc:'RE100 현황 카드',tags:['KPI']},
+      {id:30,emoji:'🌊',bg:'linear-gradient(135deg,#ecfdf5,#6ee7b7)',name:'수질 센서 패널',sol:'REBIT',dim:'2D',type:'component',desc:'수질 데이터 그리드',tags:['수질']},
+      {id:11,emoji:'📋',bg:'linear-gradient(135deg,#f8fafc,#e2e8f0)',name:'이벤트 브라우저',sol:'공통',dim:'2D',type:'component',desc:'환경 이벤트 로그',tags:['그리드']},
+    ]
+  },
+  '3d': {
+    solution:'IBSILON', domain:'3D 디지털트윈', mode:'다크',
+    keywords:['3D','서버랙','건물','디지털트윈'],
+    liveUrl:'http://115.21.12.127:8877/renobit/login.do',
+    components:[
+      {id:20,emoji:'🏭',bg:'linear-gradient(135deg,#eff6ff,#bfdbfe)',name:'데이터센터 건물 모델',sol:'IBSILON',dim:'3D',type:'component',desc:'IDC 3D 건물',tags:['3D']},
+      {id:19,emoji:'🖥️',bg:'linear-gradient(135deg,#dbeafe,#93c5fd)',name:'서버랙 3D 어셈블리',sol:'IBSILON',dim:'3D',type:'component',desc:'서버랙 3D 유닛',tags:['서버']},
+      {id:21,emoji:'⚡',bg:'linear-gradient(135deg,#fef9c3,#fde047)',name:'전력 분전반 3D',sol:'IBSILON',dim:'3D',type:'component',desc:'전력 MCC 3D',tags:['전력']},
+      {id:24,emoji:'🌀',bg:'linear-gradient(135deg,#f0f9ff,#bae6fd)',name:'HVAC 공조 3D',sol:'IBSILON',dim:'3D',type:'component',desc:'공조 설비 3D',tags:['HVAC']},
+      {id:25,emoji:'🔋',bg:'linear-gradient(135deg,#ecfdf5,#6ee7b7)',name:'UPS 전원장치 3D',sol:'IBSILON',dim:'3D',type:'component',desc:'UPS 배터리 3D',tags:['UPS']},
+      {id:9,emoji:'📈',bg:'linear-gradient(135deg,#eff6ff,#dbeafe)',name:'KPI 오버레이 패널',sol:'공통',dim:'2D',type:'component',desc:'3D 화면 상태 오버레이',tags:['KPI']},
+    ]
+  }
+};
+
+// ── 시나리오 감지 ──
+function detectScenario(text) {
+  text = text.toLowerCase();
+  if(text.includes('cctv') || text.includes('관제') || text.includes('secubit') ||
+     (text.includes('디지털 트윈') && text.includes('모니터링')) ||
+     (text.includes('디지털트윈') && text.includes('모니터링'))) return 'cctv';
+  if(text.includes('3d') || text.includes('서버랙')) return '3d';
+  if(text.includes('재난') || text.includes('sabit') || text.includes('sop') || text.includes('알림')) return 'sabit';
+  if(text.includes('물류') || text.includes('창고') || text.includes('lobit')) return 'lobit';
+  if(text.includes('re100') || text.includes('수질') || text.includes('대기질') || text.includes('환경') || text.includes('rebit')) return 'rebit';
+  return 'default';
+}
+
+// ── 생성 시작 ──
+function startGenerate() {
+  var prompt = document.getElementById('promptInput').value.trim();
+  if(!prompt) return;
+  currentPrompt = prompt;
+
+  document.getElementById('idleState').style.display = 'none';
+  document.getElementById('loadingState').style.display = 'flex';
+  document.getElementById('resultState').style.display = 'none';
+  document.getElementById('resultActions').style.display = 'none';
+  document.getElementById('genBtn').disabled = true;
+  var isKo = document.documentElement.getAttribute('data-lang') !== 'en';
+  setStatus('working', isKo ? '분석 중...' : 'Analyzing...');
+
+  // 스텝 초기화
+  ['si1','si2','si3','si4'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.classList.remove('active','done');
+  });
+  document.getElementById('aiProgressBar').style.width = '0%';
+
+  var stepTexts = isKo ? [
+    '프롬프트를 분석하고 있습니다...',
+    '라이브러리에서 컴포넌트를 매칭하고 있습니다...',
+    '최적 레이아웃을 설계하고 있습니다...',
+    '컴포넌트를 배치하고 마무리 중입니다...'
+  ] : [
+    'Analyzing the prompt...',
+    'Matching components from the library...',
+    'Designing the optimal layout...',
+    'Placing components and finishing up...'
+  ];
+  var progressVals = ['25%', '50%', '75%', '100%'];
+  var stepIds = ['si1','si2','si3','si4'];
+
+  function runStep(i) {
+    if(i >= stepIds.length) {
+      setTimeout(showResult, 450);
+      return;
+    }
+    // 이전 스텝 done
+    if(i > 0) {
+      var prev = document.getElementById(stepIds[i-1]);
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.si-icon').textContent = '✓';
+    }
+    // 현재 스텝 active
+    document.getElementById(stepIds[i]).classList.add('active');
+    document.getElementById('aiProcessText').textContent = stepTexts[i];
+    document.getElementById('aiProgressBar').style.width = progressVals[i];
+    var isKo2 = document.documentElement.getAttribute('data-lang') !== 'en';
+    setStatus('working', isKo2 ? (i+1) + ' / 4 단계 진행 중' : 'Step ' + (i+1) + ' of 4');
+
+    setTimeout(function(){ runStep(i+1); }, 650 + i * 150);
+  }
+
+  setTimeout(function(){ runStep(0); }, 200);
+}
+
+// ── 결과 표시 ──
+function showResult() {
+  var scKey = forcedScenario || detectScenario(currentPrompt);
+  forcedScenario = null;
+  var sc = scenarios[scKey];
+
+  // 마지막 스텝 done 처리
+  var lastSi = document.getElementById('si4');
+  lastSi.classList.remove('active');
+  lastSi.classList.add('done');
+  lastSi.querySelector('.si-icon').textContent = '✓';
+
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('resultState').style.display = 'flex';
+  document.getElementById('resultActions').style.display = 'flex';
+  document.getElementById('genBtn').disabled = false;
+  var isKoR = document.documentElement.getAttribute('data-lang') !== 'en';
+  setStatus('ready', isKoR ? 'AI 생성 완료' : 'AI Generation Complete');
+
+  // 분석 태그
+  var tags = [
+    {text:'솔루션: '+sc.solution, cls:'a-sol'},
+    {text:'도메인: '+sc.domain, cls:'a-cat'},
+    {text:sc.mode+' 모드', cls:'a-dim'},
+  ];
+  sc.keywords.forEach(function(k){ tags.push({text:k, cls:'a-kw'}); });
+  document.getElementById('analysisRow').innerHTML = tags.map(function(t){
+    return '<span class="analysis-tag '+t.cls+'">'+t.text+'</span>';
+  }).join('');
+
+  // 미리보기 — liveUrl이 있으면 항상 live iframe으로 보여줌
+  if(sc.liveUrl) {
+    renderLiveIframe(sc.liveUrl);
+  } else {
+    renderImagePreview();
+  }
+
+  // 컴포넌트 목록
+  document.getElementById('compCount').textContent = sc.components.length;
+  var ecEl = document.getElementById('compCountEn');
+  if(ecEl) ecEl.textContent = sc.components.length;
+  document.getElementById('mappingList').innerHTML = sc.components.map(function(c){
+    return '<a href="detail.html?id='+c.id+'" class="mapping-item">'+
+      '<div class="map-icon" style="background:'+c.bg+'">'+c.emoji+'</div>'+
+      '<div class="map-info">'+
+        '<div class="map-name">'+c.name+'</div>'+
+        '<div class="map-meta">'+c.sol+' · '+c.dim+' · '+c.desc+'</div>'+
+      '</div>'+
+      '<div class="map-tags">'+c.tags.map(function(t){return '<span class="map-tag">'+t+'</span>';}).join('')+'</div>'+
+      '<div class="map-badge">보기 →</div>'+
+    '</a>';
+  }).join('');
+}
+
+// ── 샘플 이미지 미리보기 (16:9) ──
+var SAMPLE_IMG = "generate/FinCo_IT_Infra_Dashboard_preview.jpg";
+var LIVE_PREVIEW_URL = "generate/FinCo_IT_Infra_Dashboard.html";
+
+function renderImagePreview() {
+  var isKo = document.documentElement.getAttribute('data-lang') !== 'en';
+  var lc = document.querySelector('.layout-card-header .lc-title');
+  lc.innerHTML =
+    '<span style="font-size:15px;">🖥️</span> ' +
+    (isKo ? '레이아웃 미리보기' : 'Layout Preview') +
+    '<span class="res-label" id="resolutionLabel">FHD 1920 × 1080</span>';
+  document.getElementById('previewStatus').innerHTML =
+    '<span style="width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block;"></span> ' +
+    (isKo ? 'AI 생성 완료' : 'AI Generated');
+
+  var preview = document.getElementById('layoutPreview');
+  preview.innerHTML =
+    '<img class="preview-img" src="' + SAMPLE_IMG + '" alt="레이아웃 미리보기" loading="lazy">';
+}
+
+// ── 라이브 iframe ──
+function renderLiveIframe(url) {
+  var isKo = document.documentElement.getAttribute('data-lang') !== 'en';
+  var lc = document.querySelector('.layout-card-header .lc-title');
+  // URL 타입에 따라 라벨 결정
+  var isExternal = url.startsWith('http://') || url.startsWith('https://');
+  var isRenobit = url.indexOf('renobit') !== -1;
+  var labelIcon = isExternal ? '🌐' : '🖥️';
+  var labelText = isKo ? '라이브 화면 미리보기' : 'Live Screen Preview';
+  var resLabel = isRenobit ? 'RENOBIT 3D Viewer' :
+                 url.indexOf('sabit') !== -1 ? 'SABIT 재난대응' :
+                 url.indexOf('lobit') !== -1 ? 'LOBIT 물류창고' :
+                 url.indexOf('rebit') !== -1 ? 'REBIT 환경모니터링' :
+                 url.indexOf('FinCo') !== -1 ? 'IBSILON 에너지관제' : 'Live Preview';
+  lc.innerHTML =
+    '<span style="font-size:15px;">' + labelIcon + '</span> ' +
+    labelText +
+    '<span class="res-label">' + resLabel + '</span>';
+  document.getElementById('previewStatus').innerHTML =
+    '<span class="live-badge"><span class="live-badge-dot"></span> LIVE</span>';
+
+  var preview = document.getElementById('layoutPreview');
+  preview.innerHTML =
+    '<div class="live-preview-wrap" style="height:100%;">' +
+      '<div class="iframe-bar">' +
+        '<span class="dot" style="background:#f43f5e;"></span>' +
+        '<span class="dot" style="background:#ff9900;"></span>' +
+        '<span class="dot" style="background:#44cc16;"></span>' +
+        '<span class="iframe-url">' + url + '</span>' +
+        '<a class="iframe-open-btn" href="' + url + '" target="_blank">↗ ' + (isKo ? '새 탭' : 'New Tab') + '</a>' +
+      '</div>' +
+      '<iframe id="liveFrame" class="live-iframe" src="' + url + '" ' +
+        'style="height:calc(100% - 38px);" ' +
+        'sandbox="allow-same-origin allow-scripts allow-forms allow-popups" ' +
+        'onload="onIframeLoad()" onerror="onIframeError()"></iframe>' +
+      '<div class="iframe-fallback" id="iframeFallback">' +
+        '<div class="fi-icon">🖥️</div>' +
+        '<div class="fi-title">' + (isKo ? '생성된 인터랙티브 대시보드' : 'Generated Interactive Dashboard') + '</div>' +
+        '<div class="fi-sub">' + (isKo ? 'AI가 생성한 1920×1080 HTML 대시보드입니다.<br>아래 버튼으로 전체화면에서 확인하세요.' : 'AI-generated 1920×1080 HTML dashboard.<br>Click the button below to view in full screen.') + '</div>' +
+        '<a class="fi-btn" href="' + url + '" target="_blank">🚀 ' + (isKo ? '대시보드 전체화면 열기' : 'Open Dashboard Fullscreen') + '</a>' +
+      '</div>' +
+    '</div>';
+}
+
+function onIframeLoad() {
+  var frame = document.getElementById('liveFrame');
+  if(!frame) return;
+  try {
+    var doc = frame.contentDocument || frame.contentWindow.document;
+    if(doc && doc.body && doc.body.innerHTML === '') { onIframeError(); }
+  } catch(e) {
+    var fb = document.getElementById('iframeFallback');
+    if(fb) fb.style.display = 'none';
+  }
+}
+function onIframeError() {
+  var frame = document.getElementById('liveFrame');
+  if(frame) frame.style.display = 'none';
+  var fb = document.getElementById('iframeFallback');
+  if(fb) fb.style.display = 'flex';
+}
+
+// ── 유틸 ──
+function setStatus(st, text) {
+  var dot = st==='ready' ? 'dot-ready' : st==='working' ? 'dot-working' : 'dot-idle';
+  document.getElementById('resultStatus').innerHTML =
+    '<span class="status-dot '+dot+'"></span><span>'+text+'</span>';
+}
+
+function resetResult() {
+  document.getElementById('idleState').style.display = 'flex';
+  document.getElementById('loadingState').style.display = 'none';
+  document.getElementById('resultState').style.display = 'none';
+  document.getElementById('resultActions').style.display = 'none';
+  document.getElementById('layoutPreview').innerHTML = '';
+  var isKoRst = document.documentElement.getAttribute('data-lang') !== 'en';
+  setStatus('idle', isKoRst ? '대기 중' : 'Idle');
+}
+</script>
+</body>
+</html>
